@@ -552,13 +552,25 @@
       background: var(--card-3);
       overflow: hidden;
     }
-    .prog-fill {
+.prog-fill {
       height: 100%;
       width: 0%;
       border-radius: 99px;
       background: linear-gradient(90deg, var(--accent), var(--green));
       transition: width 0.14s linear;
     }
+    .form-error {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 69, 58, 0.14);
+      border: 1px solid rgba(255, 69, 58, 0.45);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .form-error.show { display: block; }
 
     .icon-pick {
       display: flex;
@@ -1043,6 +1055,8 @@
         <input id="inShot1" type="file" accept="image/*" hidden />
         <input id="inShot2" type="file" accept="image/*" hidden />
 
+<div class="form-error" id="editorError"></div>
+
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn danger" id="btnDeleteApp" style="display:none;">Удалить</button>
           <button type="submit" class="btn green block" style="flex:1;" id="btnSaveApp">Опубликовать на сайт</button>
@@ -1319,82 +1333,251 @@
         return `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${name}`;
       }
 
-      /* XMLHttpRequest upload with exact speed, ETA, cancel & Android bridge callbacks */
+const TUS_CHUNK_SIZE = 6 * 1024 * 1024; // Ровно 6 МБ — требование Supabase Storage TUS
+
+      function encodeBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(String(str));
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function getTusEndpoints() {
+        const main = `${SUPABASE_URL}/storage/v1/upload/resumable`;
+        const m = SUPABASE_URL.match(/^https:\/\/([a-z0-9-]+)\.supabase\.co$/i);
+        return m ? [`https://${m[1]}.storage.supabase.co/storage/v1/upload/resumable`, main] : [main];
+      }
+
+      function showEditorError(step, err) {
+        const box = $("editorError");
+        if (!box) return;
+        const msg = err && err.message ? err.message : String(err || "Неизвестная ошибка");
+        box.innerHTML = `<strong>Ошибка на этапе «${esc(step)}»:</strong><div class="selectable" style="margin-top:4px;word-break:break-word;">${esc(msg)}</div>`;
+        box.classList.add("show");
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function clearEditorError() {
+        const box = $("editorError");
+        if (!box) return;
+        box.textContent = "";
+        box.classList.remove("show");
+      }
+
+      async function uploadResumableTus(storagePath, blob, contentType, options = {}) {
+        const { onProgress } = options;
+        const totalBytes = Number(blob.size) || 0;
+        const encodedPublicPath = storagePath.split("/").map(encodeURIComponent).join("/");
+        const metadata = [
+          `bucketName ${encodeBase64Utf8(STORAGE_BUCKET)}`,
+          `objectName ${encodeBase64Utf8(storagePath)}`,
+          `contentType ${encodeBase64Utf8(contentType || "application/octet-stream")}`,
+          `cacheControl ${encodeBase64Utf8("3600")}`
+        ].join(",");
+
+        let token = await getValidAccessToken();
+        if (!token) throw new Error("Нужна авторизация администратора");
+
+        let uploadUrl = "";
+        let lastCreateErr = null;
+        for (const endpoint of getTusEndpoints()) {
+          try {
+            const createRes = await fetch(endpoint, {
+              method: "POST",
+              headers: {
+                apikey: SUPABASE_ANON_KEY,
+                Authorization: `Bearer ${token}`,
+                "Tus-Resumable": "1.0.0",
+                "Upload-Length": String(totalBytes),
+                "Upload-Metadata": metadata,
+                "x-upsert": "true"
+              }
+            });
+            if (!createRes.ok) {
+              const txt = await createRes.text().catch(() => "");
+              lastCreateErr = new Error(`TUS init HTTP ${createRes.status}: ${txt || createRes.statusText}`);
+              if (createRes.status === 401 || createRes.status === 403 || createRes.status === 413) throw lastCreateErr;
+              continue;
+            }
+            const rawLoc = createRes.headers.get("Location") || createRes.headers.get("location");
+            if (!rawLoc) {
+              lastCreateErr = new Error("Сервер не вернул заголовок Location для TUS");
+              continue;
+            }
+            uploadUrl = new URL(rawLoc, endpoint).href;
+            if (uploadUrl.startsWith("http://") && endpoint.startsWith("https://")) {
+              uploadUrl = "https://" + uploadUrl.slice(7);
+            }
+            break;
+          } catch (e) {
+            lastCreateErr = e;
+            if (/HTTP (401|403|413)/.test(String(e.message || ""))) throw e;
+          }
+        }
+        if (!uploadUrl) throw (lastCreateErr || new Error("Не удалось запустить TUS-выгрузку"));
+
+        let offset = 0;
+        const startedAt = performance.now();
+        let lastTime = startedAt;
+        let lastLoaded = 0;
+        let smoothSpeed = 0;
+        const totalChunks = Math.max(1, Math.ceil(totalBytes / TUS_CHUNK_SIZE));
+
+        while (offset < totalBytes) {
+          const chunkIdx = Math.floor(offset / TUS_CHUNK_SIZE) + 1;
+          const end = Math.min(offset + TUS_CHUNK_SIZE, totalBytes);
+          const chunk = blob.slice(offset, end);
+          let attempt = 0;
+          let chunkDone = false;
+
+          while (!chunkDone) {
+            attempt += 1;
+            token = await getValidAccessToken();
+            if (!token) throw new Error("Сессия истекла во время выгрузки");
+
+            try {
+              const newOffset = await new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                if (activeUploadState) activeUploadState.xhr = xhr;
+                xhr.open("PATCH", uploadUrl, true);
+                xhr.timeout = 120000;
+                xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+                xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+                xhr.setRequestHeader("Tus-Resumable", "1.0.0");
+                xhr.setRequestHeader("Upload-Offset", String(offset));
+                xhr.setRequestHeader("Content-Type", "application/offset+octet-stream");
+
+                xhr.upload.onprogress = ev => {
+                  const loadedTotal = Math.min(totalBytes, offset + (ev.loaded || 0));
+                  const now = performance.now();
+                  const dt = (now - lastTime) / 1000;
+                  if (dt >= 0.2 || loadedTotal >= totalBytes) {
+                    const instSpeed = dt > 0 ? Math.max(0, (loadedTotal - lastLoaded) / dt) : 0;
+                    smoothSpeed = smoothSpeed > 0 ? (smoothSpeed * 0.65 + instSpeed * 0.35) : instSpeed;
+                    lastTime = now;
+                    lastLoaded = loadedTotal;
+                  }
+                  const elapsed = Math.max(0.05, (now - startedAt) / 1000);
+                  const avgSpeed = smoothSpeed > 0 ? smoothSpeed : (loadedTotal / elapsed);
+                  const remaining = Math.max(0, totalBytes - loadedTotal);
+                  const etaSec = avgSpeed > 0 ? remaining / avgSpeed : Infinity;
+                  const pct = totalBytes > 0 ? Math.min(100, Math.round((loadedTotal / totalBytes) * 100)) : 0;
+                  if (typeof onProgress === "function") {
+                    onProgress({ pct, loaded: loadedTotal, total: totalBytes, speedBps: avgSpeed, etaSec, chunkIdx, totalChunks });
+                  }
+                };
+
+                xhr.onload = () => {
+                  if (xhr.status >= 200 && xhr.status < 300) {
+                    const srvOff = xhr.getResponseHeader("Upload-Offset");
+                    resolve(srvOff !== null && srvOff !== "" ? Number(srvOff) : end);
+                  } else {
+                    const err = new Error(`Чанк ${chunkIdx}/${totalChunks} HTTP ${xhr.status}: ${xhr.responseText || xhr.statusText}`);
+                    err.status = xhr.status;
+                    reject(err);
+                  }
+                };
+                xhr.ontimeout = () => reject(new Error(`Таймаут чанка ${chunkIdx}/${totalChunks}`));
+                xhr.onabort = () => {
+                  const err = new Error("Выгрузка отменена пользователем");
+                  err.aborted = true;
+                  reject(err);
+                };
+                xhr.onerror = () => reject(new Error(`Сбой сети на чанке ${chunkIdx}/${totalChunks}`));
+                xhr.send(chunk);
+              });
+
+              offset = newOffset;
+              chunkDone = true;
+            } catch (err) {
+              if (err.aborted || err.status === 401 || err.status === 403 || err.status === 413 || attempt >= 4) {
+                throw err;
+              }
+              await new Promise(r => setTimeout(r, attempt * 2000));
+              try {
+                const headRes = await fetch(uploadUrl, {
+                  method: "HEAD",
+                  headers: {
+                    apikey: SUPABASE_ANON_KEY,
+                    Authorization: `Bearer ${token}`,
+                    "Tus-Resumable": "1.0.0"
+                  }
+                });
+                if (headRes.ok) {
+                  const synced = Number(headRes.headers.get("Upload-Offset"));
+                  if (!isNaN(synced) && synced > offset) {
+                    offset = synced;
+                    chunkDone = true;
+                  }
+                }
+              } catch (_) {}
+            }
+          }
+        }
+
+        return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodedPublicPath}`;
+      }
+
+      /* Автовыбор: файлы > 6 МБ идут через TUS по 6 МБ, мелкие — обычным XHR */
       async function uploadToStorage(storagePath, blob, contentType, options = {}) {
-        const { onProgress, bridgeId, bridgeFileName } = options;
+        const totalBytes = Number(blob.size) || 0;
+        if (totalBytes > TUS_CHUNK_SIZE) {
+          return uploadResumableTus(storagePath, blob, contentType, options);
+        }
+
+        const { onProgress } = options;
         const token = await getValidAccessToken();
         if (!token) throw new Error("Нужна авторизация администратора");
         const encodedPath = storagePath.split("/").map(encodeURIComponent).join("/");
         const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${encodedPath}`;
-        const totalBytes = Number(blob.size) || 0;
-        let bridgeStarted = false;
 
-        if (bridgeId && bridgeFileName) {
-          callAndroidBridge("onUploadStarted", String(bridgeId), String(bridgeFileName), totalBytes);
-          bridgeStarted = true;
-        }
+        await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          if (activeUploadState) activeUploadState.xhr = xhr;
+          xhr.open("POST", uploadUrl, true);
+          xhr.timeout = 120000;
+          xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+          xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+          xhr.setRequestHeader("x-upsert", "true");
+          xhr.setRequestHeader("Content-Type", contentType || "application/octet-stream");
 
-        try {
-          await new Promise((resolve, reject) => {
-            const xhr = new XMLHttpRequest();
-            if (activeUploadState) activeUploadState.xhr = xhr;
-            xhr.open("POST", uploadUrl, true);
-            xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
-            xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-            xhr.setRequestHeader("x-upsert", "true");
-            xhr.setRequestHeader("Content-Type", contentType || "application/octet-stream");
+          const startedAt = performance.now();
+          let lastTime = startedAt;
+          let lastLoaded = 0;
+          let smoothSpeed = 0;
 
-            const startedAt = performance.now();
-            let lastTime = startedAt;
-            let lastLoaded = 0;
-            let smoothSpeed = 0;
-            let lastBridgeEmit = 0;
+          xhr.upload.onprogress = ev => {
+            const total = ev.lengthComputable && ev.total > 0 ? ev.total : totalBytes;
+            const loaded = ev.loaded || 0;
+            const now = performance.now();
+            const dt = (now - lastTime) / 1000;
+            if (dt >= 0.2 || loaded === total) {
+              const instSpeed = dt > 0 ? (loaded - lastLoaded) / dt : 0;
+              smoothSpeed = smoothSpeed > 0 ? (smoothSpeed * 0.65 + instSpeed * 0.35) : instSpeed;
+              lastTime = now;
+              lastLoaded = loaded;
+            }
+            const elapsed = Math.max(0.05, (now - startedAt) / 1000);
+            const avgSpeed = smoothSpeed > 0 ? smoothSpeed : (loaded / elapsed);
+            const remaining = Math.max(0, total - loaded);
+            const etaSec = avgSpeed > 0 ? remaining / avgSpeed : Infinity;
+            const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+            if (typeof onProgress === "function") {
+              onProgress({ pct, loaded, total, speedBps: avgSpeed, etaSec });
+            }
+          };
 
-            xhr.upload.onprogress = ev => {
-              const total = ev.lengthComputable && ev.total > 0 ? ev.total : totalBytes;
-              const loaded = ev.loaded || 0;
-              const now = performance.now();
-              const dt = (now - lastTime) / 1000;
-              if (dt >= 0.2 || loaded === total) {
-                const instSpeed = dt > 0 ? (loaded - lastLoaded) / dt : 0;
-                smoothSpeed = smoothSpeed > 0 ? (smoothSpeed * 0.65 + instSpeed * 0.35) : instSpeed;
-                lastTime = now;
-                lastLoaded = loaded;
-              }
-              const elapsed = Math.max(0.05, (now - startedAt) / 1000);
-              const avgSpeed = smoothSpeed > 0 ? smoothSpeed : (loaded / elapsed);
-              const remaining = Math.max(0, total - loaded);
-              const etaSec = avgSpeed > 0 ? remaining / avgSpeed : Infinity;
-              const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) resolve();
+            else reject(new Error(`HTTP ${xhr.status}: ${xhr.responseText || "проверьте SQL-политики Storage"}`));
+          };
+          xhr.ontimeout = () => reject(new Error("Таймаут загрузки файла"));
+          xhr.onabort = () => reject(new Error("Выгрузка отменена пользователем"));
+          xhr.onerror = () => reject(new Error("Сбой сети при загрузке файла"));
+          xhr.send(blob);
+        });
 
-              if (typeof onProgress === "function") {
-                onProgress({ pct, loaded, total, speedBps: avgSpeed, etaSec });
-              }
-              if (bridgeStarted && (now - lastBridgeEmit >= 150 || loaded >= total)) {
-                lastBridgeEmit = now;
-                callAndroidBridge("onUploadProgress", String(bridgeId), String(bridgeFileName), Math.round(loaded), Math.round(total));
-              }
-            };
-
-            xhr.onload = () => {
-              if (xhr.status >= 200 && xhr.status < 300) resolve();
-              else reject(new Error(`Ошибка загрузки файла (${xhr.status}): ${xhr.responseText || "проверьте SQL-политики Storage"}`));
-            };
-            xhr.onabort = () => reject(new Error("Выгрузка отменена пользователем"));
-            xhr.onerror = () => reject(new Error("Сбой сети при загрузке файла"));
-            xhr.send(blob);
-          });
-
-          if (bridgeStarted) {
-            callAndroidBridge("onUploadFinished", String(bridgeId), true);
-          }
-          return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodedPath}`;
-        } catch (err) {
-          if (bridgeStarted) {
-            callAndroidBridge("onUploadFinished", String(bridgeId), false);
-          }
-          throw err;
-        }
+        return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodedPath}`;
       }
 
       /* SHA-256 */
@@ -1951,6 +2134,7 @@
           return;
         }
 
+clearEditorError();
         isPublishing = true;
         $("btnSaveApp").disabled = true;
         const uploadId = existing ? existing.id : ("upload_" + Date.now());
@@ -1966,51 +2150,63 @@
           xhr: null
         };
 
+        let currentStep = "Подготовка";
         try {
-          let iconUrl = existing ? (existing.icon || "") : "";
-          let shot1Url = existing ? (existing.shot1 || "") : "";
-          let shot2Url = existing ? (existing.shot2 || "") : "";
+          let iconUrl = draft.uploadedIconUrl || (existing ? (existing.icon || "") : "");
+          let shot1Url = draft.uploadedShot1Url || (existing ? (existing.shot1 || "") : "");
+          let shot2Url = draft.uploadedShot2Url || (existing ? (existing.shot2 || "") : "");
 
-          if (draft.iconBlob) {
+          if (draft.iconBlob && !draft.uploadedIconUrl) {
+            currentStep = "Загрузка иконки";
             activeUploadState.label = "Загрузка иконки...";
             updateUploadUI(true, { label: "Загрузка иконки...", pct: 10 });
             iconUrl = await uploadToStorage(makeSafeStoragePath("media", "icon.jpg", ".jpg"), draft.iconBlob, "image/jpeg");
+            draft.uploadedIconUrl = iconUrl;
           }
-          if (draft.shot1Blob) {
+          if (draft.shot1Blob && !draft.uploadedShot1Url) {
+            currentStep = "Загрузка скриншота 1";
             activeUploadState.label = "Загрузка скриншота 1...";
             updateUploadUI(true, { label: "Загрузка скриншота 1...", pct: 20 });
             shot1Url = await uploadToStorage(makeSafeStoragePath("media", "shot1.jpg", ".jpg"), draft.shot1Blob, "image/jpeg");
+            draft.uploadedShot1Url = shot1Url;
           }
-          if (draft.shot2Blob) {
+          if (draft.shot2Blob && !draft.uploadedShot2Url) {
+            currentStep = "Загрузка скриншота 2";
             activeUploadState.label = "Загрузка скриншота 2...";
             updateUploadUI(true, { label: "Загрузка скриншота 2...", pct: 30 });
             shot2Url = await uploadToStorage(makeSafeStoragePath("media", "shot2.jpg", ".jpg"), draft.shot2Blob, "image/jpeg");
+            draft.uploadedShot2Url = shot2Url;
           }
 
-          let apkUrl = extUrl;
-          if (draft.apkFile) {
-            const label = `Выгрузка ${draft.fileName}`;
-            activeUploadState.label = label;
-            updateUploadUI(true, { label, pct: 0, loaded: 0, total: draft.apkFile.size });
+          let apkUrl = extUrl || draft.uploadedApkUrl || "";
+          if (draft.apkFile && !draft.uploadedApkUrl) {
+            currentStep = "Выгрузка APK";
+            const baseLabel = `Выгрузка ${draft.fileName}`;
+            activeUploadState.label = baseLabel;
+            updateUploadUI(true, { label: baseLabel, pct: 0, loaded: 0, total: draft.apkFile.size });
             const path = makeSafeStoragePath("apks", draft.fileName, ".apk");
-apkUrl = await uploadToStorage(
+            apkUrl = await uploadToStorage(
               path,
               draft.apkFile,
               "application/vnd.android.package-archive",
               {
                 onProgress: st => {
                   if (!activeUploadState) return;
+                  const lbl = st.totalChunks > 1 ? `${baseLabel} (чанк ${st.chunkIdx}/${st.totalChunks})` : baseLabel;
+                  activeUploadState.label = lbl;
                   activeUploadState.pct = st.pct;
                   activeUploadState.loaded = st.loaded;
                   activeUploadState.total = st.total;
                   activeUploadState.speedBps = st.speedBps;
                   activeUploadState.etaSec = st.etaSec;
-                  updateUploadUI(true, { label, ...st });
+                  updateUploadUI(true, { label: lbl, ...st });
                 }
               }
             );
+            draft.uploadedApkUrl = apkUrl;
           }
 
+          currentStep = "Запись в базу salim_apps";
           activeUploadState.label = "Публикация в каталог...";
           updateUploadUI(true, { label: "Публикация в каталог...", pct: 100 });
 
@@ -2056,12 +2252,20 @@ apkUrl = await uploadToStorage(
           };
 
           const res = existing
-            ? await sbFetch(`/rest/v1/salim_apps?id=eq.${encodeURIComponent(existing.id)}`, { method: "PATCH", body: JSON.stringify(payload) }, true)
-            : await sbFetch("/rest/v1/salim_apps", { method: "POST", body: JSON.stringify(payload) }, true);
+            ? await sbFetch(
+                `/rest/v1/salim_apps?id=eq.${encodeURIComponent(existing.id)}`,
+                { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(payload) },
+                true
+              )
+            : await sbFetch(
+                "/rest/v1/salim_apps",
+                { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(payload) },
+                true
+              );
 
           if (!res.ok) {
-            const errText = await res.text();
-            throw new Error(`Ошибка сохранения (${res.status}): ${errText}`);
+            const errText = await res.text().catch(() => "");
+            throw new Error(`HTTP ${res.status}: ${errText || res.statusText}`);
           }
 
           isPublishing = false;
@@ -2072,7 +2276,9 @@ apkUrl = await uploadToStorage(
           await loadCatalog(true, true);
           toast(existing ? `Обновление ${name} ${version} опубликовано!` : `${name} ${version} опубликовано на сайте!`);
         } catch (err) {
-          toast(err.message || "Ошибка публикации");
+          restoreEditor();
+          showEditorError(currentStep, err);
+          toast(`Ошибка: ${currentStep}`);
         } finally {
           isPublishing = false;
           activeUploadState = null;
