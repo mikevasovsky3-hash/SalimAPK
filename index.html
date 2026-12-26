@@ -1,0 +1,2135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#07080b" />
+  <title>Salim APK</title>
+  <style>
+    :root {
+      --bg: #07080b;
+      --bg-grad-1: rgba(10, 132, 255, 0.18);
+      --bg-grad-2: rgba(48, 209, 88, 0.12);
+      --elev: rgba(20, 22, 28, 0.78);
+      --card: rgba(28, 30, 38, 0.92);
+      --card-2: rgba(44, 47, 58, 0.85);
+      --card-3: rgba(58, 62, 76, 0.75);
+      --sep: rgba(255, 255, 255, 0.11);
+      --text: #f5f7fb;
+      --muted: #98a0b2;
+      --accent: #0a84ff;
+      --accent-2: #5ac8fa;
+      --green: #30d158;
+      --orange: #ff9f0a;
+      --red: #ff453a;
+      --purple: #bf5af2;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+      --glass: blur(26px) saturate(185%);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --r-card: clamp(18px, 2vw, 24px);
+      --r-btn: clamp(11px, 1.4vw, 15px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f2f4f8;
+      --bg-grad-1: rgba(0, 122, 255, 0.11);
+      --bg-grad-2: rgba(52, 199, 89, 0.09);
+      --elev: rgba(255, 255, 255, 0.82);
+      --card: rgba(255, 255, 255, 0.96);
+      --card-2: rgba(240, 243, 248, 0.96);
+      --card-3: rgba(226, 231, 240, 0.9);
+      --sep: rgba(15, 23, 42, 0.1);
+      --text: #0d1117;
+      --muted: #646d7e;
+      --accent: #007aff;
+      --accent-2: #32ade6;
+      --green: #28cd41;
+      --orange: #ff9500;
+      --red: #ff3b30;
+      --purple: #af52de;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(880px 460px at 10% -8%, var(--bg-grad-1), transparent 62%),
+        radial-gradient(760px 420px at 92% 0%, var(--bg-grad-2), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      padding-bottom: calc(64px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    input, textarea, select, .selectable {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    /* Sticky Glass Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+      background: var(--elev);
+      border-bottom: 0.5px solid var(--sep);
+      padding: calc(11px + env(safe-area-inset-top)) clamp(14px, 3vw, 28px) 11px;
+    }
+
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: transform 0.22s var(--spring);
+    }
+    .brand:active { transform: scale(0.95); }
+
+    .logo-badge {
+      width: clamp(36px, 4vw, 42px);
+      height: clamp(36px, 4vw, 42px);
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.03em;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(10, 132, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.2vw, 23px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .admin-bar.on { display: flex; }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--card-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+      transition: transform 0.2s var(--spring), filter 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover { filter: brightness(1.07); }
+    .btn:active { transform: scale(0.94); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.3);
+    }
+    .btn.green {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(48, 209, 88, 0.28);
+    }
+    .btn.danger {
+      background: rgba(255, 69, 58, 0.14);
+      color: var(--red);
+      box-shadow: inset 0 0 0 0.5px rgba(255, 69, 58, 0.35);
+    }
+    .btn.icon-only {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      font-size: 16px;
+    }
+    .btn.block {
+      width: 100%;
+      border-radius: var(--r-btn);
+      padding: 12px 16px;
+      font-size: 15px;
+    }
+
+    /* Main Layout */
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: clamp(14px, 2.6vw, 28px);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) {
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    #search, .select-ios {
+      border: none;
+      border-radius: var(--r-btn);
+      padding: 12px 15px;
+      font-size: 15px;
+      font-family: inherit;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      box-shadow: inset 0 0 0 0.5px var(--sep), var(--shadow);
+      transition: box-shadow 0.25s var(--spring);
+    }
+    #search:focus, .select-ios:focus {
+      box-shadow: inset 0 0 0 1.5px var(--accent), 0 8px 24px rgba(10, 132, 255, 0.18);
+    }
+
+    .filters-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: clamp(14px, 2vw, 22px);
+      scrollbar-width: none;
+    }
+    .filters-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+      transition: all 0.2s var(--spring);
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.3);
+    }
+
+    /* App Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+      gap: clamp(14px, 2vw, 22px);
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--r-card);
+      padding: clamp(14px, 2vw, 18px);
+      box-shadow: var(--shadow), inset 0 0 0 0.5px var(--sep);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      animation: riseIn 0.4s var(--spring) both;
+      transition: transform 0.26s var(--spring), box-shadow 0.26s var(--spring);
+    }
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .app-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      object-fit: cover;
+      background: linear-gradient(145deg, var(--card-2), var(--card-3));
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 22px;
+      color: var(--accent-2);
+    }
+
+    .app-head-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .app-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badges-line {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--card-2);
+      color: var(--muted);
+    }
+    .pill.blue { background: rgba(10, 132, 255, 0.16); color: var(--accent-2); }
+    .pill.green { background: rgba(48, 209, 88, 0.16); color: var(--green); }
+    .pill.orange { background: rgba(255, 159, 10, 0.16); color: var(--orange); }
+    .pill.red { background: rgba(255, 69, 58, 0.16); color: var(--red); }
+    .pill.purple { background: rgba(191, 90, 242, 0.16); color: var(--purple); }
+
+    .card-stats {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--card-2);
+    }
+    .stat-item { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+    .star-gold { color: #ffb800; }
+
+    .desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    /* Two Interactive Screenshot Slots */
+    .shots-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .shot-slot {
+      position: relative;
+      aspect-ratio: 9 / 16;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--card-2);
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+      cursor: pointer;
+      transition: transform 0.22s var(--spring);
+    }
+    .shot-slot:active { transform: scale(0.96); }
+    .shot-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .shot-empty {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .card-actions .dl-main {
+      flex: 1;
+      border-radius: var(--r-btn);
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--card);
+      border-radius: var(--r-card);
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+      color: var(--muted);
+    }
+    .empty-state h3 { margin: 0 0 6px; color: var(--text); font-size: 18px; }
+
+    /* Sheets (iOS Modal) */
+    .sheet-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+    }
+    @media (min-width: 700px) {
+      .sheet-bg { align-items: center; padding: 20px; }
+    }
+    .sheet-bg.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 26px;
+      padding: clamp(16px, 2.4vw, 22px);
+      box-shadow: 0 28px 75px rgba(0, 0, 0, 0.55), inset 0 0 0 0.5px var(--sep);
+      animation: riseIn 0.3s var(--spring) both;
+    }
+    .sheet.narrow { max-width: 440px; }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--card);
+      padding-bottom: 8px;
+      border-bottom: 0.5px solid var(--sep);
+    }
+    .sheet-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
+
+    /* Form Groups */
+    .group {
+      background: var(--card-2);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+    }
+    .row-inp {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 13px;
+      border-bottom: 0.5px solid var(--sep);
+    }
+    .row-inp:last-child { border-bottom: none; }
+    .row-inp label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .row-inp input, .row-inp textarea, .row-inp select {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      padding: 2px 0;
+      width: 100%;
+    }
+    .row-inp select option { background: #1c1e26; color: #fff; }
+    .row-inp textarea { min-height: 66px; resize: vertical; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 0.5px solid var(--sep);
+    }
+    .two-col .row-inp { border-bottom: none; border-right: 0.5px solid var(--sep); }
+    .two-col .row-inp:last-child { border-right: none; }
+
+    .apk-drop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: rgba(10, 132, 255, 0.12);
+      border: 1px dashed rgba(10, 132, 255, 0.45);
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: transform 0.2s var(--spring);
+    }
+    .apk-drop:active { transform: scale(0.98); }
+    .apk-sub { font-size: 12px; color: var(--muted); margin-top: 3px; word-break: break-word; }
+
+    .icon-pick {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+    }
+    .icon-pick img {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: var(--card);
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+    }
+
+    .picker-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pick-box {
+      position: relative;
+      aspect-ratio: 9 / 16;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--card-2);
+      border: 1.5px dashed var(--sep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring), border-color 0.2s ease;
+    }
+    .pick-box:hover { border-color: var(--accent); }
+    .pick-box:active { transform: scale(0.97); }
+    .pick-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .pick-box.has-img img { display: block; }
+    .pick-label {
+      position: relative;
+      z-index: 2;
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(8px);
+    }
+    .pick-box.has-img .pick-label { position: absolute; bottom: 8px; font-size: 11px; }
+
+    /* Detail Sheet Tabs & App Store Metrics */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px 6px;
+      margin: 12px 0;
+      border-top: 0.5px solid var(--sep);
+      border-bottom: 0.5px solid var(--sep);
+      text-align: center;
+    }
+    @media (max-width: 480px) {
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .m-val { font-size: 16px; font-weight: 800; }
+    .m-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 13px;
+      background: var(--card-2);
+      margin: 14px 0;
+    }
+    .seg-tab {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+    }
+    .seg-tab.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .info-box {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .sha-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .ver-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 0.5px solid var(--sep);
+    }
+    .ver-row:first-child { border-top: none; padding-top: 0; }
+
+    /* Rating Bars & Stars */
+    .rating-summary {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: center;
+      background: var(--card-2);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .rating-big { font-size: 42px; font-weight: 800; line-height: 1; text-align: center; }
+    .rating-bars { display: flex; flex-direction: column; gap: 4px; }
+    .r-bar-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+    .r-track { flex: 1; height: 6px; border-radius: 99px; background: var(--card-3); overflow: hidden; }
+    .r-fill { height: 100%; background: #ffb800; border-radius: 99px; }
+
+    .star-picker {
+      display: flex;
+      gap: 6px;
+      font-size: 26px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .star-picker span {
+      color: var(--card-3);
+      transition: transform 0.15s var(--spring), color 0.15s ease;
+    }
+    .star-picker span.lit { color: #ffb800; }
+    .star-picker span:hover { transform: scale(1.18); }
+
+    .feed-item {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+    }
+    .feed-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .feed-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+    .author-reply {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(10, 132, 255, 0.12);
+      border-left: 3px solid var(--accent);
+      font-size: 12.5px;
+    }
+
+    /* Lightbox */
+    .viewer-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 12px;
+    }
+    .viewer-bg.open { display: flex; }
+    .viewer-bg img {
+      max-width: min(92vw, 540px);
+      max-height: 86dvh;
+      border-radius: 20px;
+      object-fit: contain;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      background: var(--elev);
+      color: var(--text);
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 0 0 0.5px var(--sep);
+      transition: all 0.3s var(--spring);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <div class="brand" id="brandTap">
+        <div class="logo-badge">SA</div>
+        <div class="brand-text">
+          <h1>Salim APK</h1>
+          <div class="brand-sub" id="catalogSub">Каталог приложений</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="admin-bar" id="adminBar">
+          <button class="btn primary" id="btnAddNew">+ Добавить</button>
+          <button class="btn" id="btnExportJson">Экспорт JSON</button>
+          <label class="btn" for="inImportJson">Импорт</label>
+          <input id="inImportJson" type="file" accept="application/json,.json" hidden />
+          <button class="btn danger" id="btnLogout">Выйти</button>
+        </div>
+        <button class="btn icon-only" id="btnTheme" title="Сменить тему">◐</button>
+        <button class="btn" id="btnShareSite">Поделиться</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Поиск по названию, версии, описанию..." />
+      <select id="sortSelect" class="select-ios" aria-label="Сортировка">
+        <option value="newest">Сначала новые</option>
+        <option value="downloads">По скачиваниям</option>
+        <option value="rating">По рейтингу</option>
+      </select>
+    </div>
+
+    <div class="filters-row" id="filterChips">
+      <button class="chip active" data-filter="all">Все</button>
+      <button class="chip" data-filter="Стабильная">Стабильные</button>
+      <button class="chip" data-filter="Бета">Бета</button>
+      <button class="chip" data-filter="Офлайн">Офлайн</button>
+    </div>
+
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <!-- Auth Sheet (5 taps on Salim APK) -->
+  <div class="sheet-bg" id="authSheet">
+    <div class="sheet narrow">
+      <div class="sheet-head">
+        <h2 id="authTitle">Вход администратора</h2>
+        <button class="btn" data-close>Закрыть</button>
+      </div>
+      <p id="authHint" style="margin:0 0 12px;font-size:13px;color:var(--muted);"></p>
+      <form id="authForm">
+        <div class="group">
+          <div class="row-inp">
+            <label for="aLogin">Логин</label>
+            <input id="aLogin" required autocomplete="username" />
+          </div>
+          <div class="row-inp">
+            <label for="aPass">Пароль</label>
+            <input id="aPass" type="password" required autocomplete="current-password" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn danger" id="btnResetCreds" style="display:none;">Сбросить</button>
+          <button type="submit" class="btn primary block" id="authSubmitBtn">Войти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Update App Sheet (Admin only) -->
+  <div class="sheet-bg" id="editorSheet">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2 id="editorTitle">Новое приложение</h2>
+        <button class="btn" data-close>Отмена</button>
+      </div>
+
+      <form id="editorForm">
+        <input type="hidden" id="editId" />
+
+        <label class="apk-drop" for="inApk">
+          <div>
+            <div style="font-weight:700;font-size:14px;">Выбрать файл (.apk / .aab / .zip)</div>
+            <div class="apk-sub" id="apkInfo">Автоподхват названия, версии, размера и SHA-256</div>
+          </div>
+          <span class="btn primary" style="pointer-events:none;">Файл</span>
+        </label>
+        <input id="inApk" type="file" accept=".apk,.aab,.zip,.xapk,*/*" hidden />
+
+        <div class="group">
+          <div class="row-inp">
+            <label for="fName">Название программы</label>
+            <input id="fName" required placeholder="Подхватится автоматически из файла" />
+          </div>
+          <div class="two-col">
+            <div class="row-inp">
+              <label for="fVer">Версия</label>
+              <input id="fVer" required placeholder="v1.0" />
+            </div>
+            <div class="row-inp">
+              <label for="fStatus">Статус сборки</label>
+              <select id="fStatus">
+                <option value="Стабильная">Стабильная</option>
+                <option value="Бета">Бета</option>
+                <option value="Офлайн">Офлайн</option>
+              </select>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="row-inp">
+              <label for="fMinSdk">Мин. Android</label>
+              <input id="fMinSdk" value="Android 8.0+" placeholder="Android 8.0+" />
+            </div>
+            <div class="row-inp">
+              <label for="fArch">Архитектура</label>
+              <input id="fArch" value="arm64 / universal" placeholder="arm64 / universal" />
+            </div>
+          </div>
+          <div class="row-inp">
+            <label for="fDesc">Описание программы</label>
+            <textarea id="fDesc" required placeholder="Коротко и понятно о возможностях приложения"></textarea>
+          </div>
+          <div class="row-inp">
+            <label for="fChanges">Что нового / исправления в этой версии</label>
+            <textarea id="fChanges" placeholder="Например: ускорен запуск, исправлен баг с подключением..."></textarea>
+          </div>
+          <div class="row-inp">
+            <label for="fUrl">Ссылка на скачивание (необязательно — если пусто, будет ./apk/файл.apk)</label>
+            <input id="fUrl" placeholder="https://github.com/.../releases/download/..." />
+          </div>
+          <label class="icon-pick" for="inIcon">
+            <img id="prevIcon" alt="" />
+            <div>
+              <div style="font-weight:700;font-size:14px;">Иконка приложения</div>
+              <div style="font-size:12px;color:var(--muted);">Любой формат и размер — автоподгонка</div>
+            </div>
+          </label>
+          <input id="inIcon" type="file" accept="image/*" hidden />
+        </div>
+
+        <div class="picker-2">
+          <label class="pick-box" id="boxShot1" for="inShot1">
+            <img id="prevShot1" alt="" />
+            <span class="pick-label" id="lblShot1">Скриншот 1</span>
+          </label>
+          <label class="pick-box" id="boxShot2" for="inShot2">
+            <img id="prevShot2" alt="" />
+            <span class="pick-label" id="lblShot2">Скриншот 2</span>
+          </label>
+        </div>
+        <input id="inShot1" type="file" accept="image/*" hidden />
+        <input id="inShot2" type="file" accept="image/*" hidden />
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn danger" id="btnDeleteApp" style="display:none;">Удалить</button>
+          <button type="submit" class="btn green block" style="flex:1;" id="btnSaveApp">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Detail Sheet (Overview + Ratings/Reviews + Bug Reports) -->
+  <div class="sheet-bg" id="detailSheet">
+    <div class="sheet" id="detailBody"></div>
+  </div>
+
+  <!-- Fullscreen Lightbox -->
+  <div class="viewer-bg" id="viewer">
+    <button class="btn icon-only" id="viewerPrev" aria-label="Назад">‹</button>
+    <img id="viewerImg" alt="" />
+    <button class="btn icon-only" id="viewerNext" aria-label="Вперёд">›</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_APPS   = "salim_apk_store_v3";
+      const STORAGE_CREDS  = "salim_apk_admin_cred_v3";
+      const STORAGE_LOCK   = "salim_apk_lock_v3";
+      const STORAGE_FAILS  = "salim_apk_fails_v3";
+      const STORAGE_THEME  = "salim_apk_theme_v3";
+      const SESSION_AUTH   = "salim_apk_authed_v3";
+
+      let apps = [];
+      let isAdmin = sessionStorage.getItem(SESSION_AUTH) === "1";
+      let activeFilter = "all";
+      let tapCount = 0;
+      let tapTimer = null;
+      let activeDetailId = null;
+      let activeDetailTab = "overview";
+      let draftRating = 5;
+      let viewerImages = [];
+      let viewerIdx = 0;
+
+      let draft = {
+        icon: "", shot1: "", shot2: "",
+        fileName: "", sizeMb: "", sha256: "", localBlobUrl: ""
+      };
+
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      /* Safe URL check: allows https:// or relative ./apk/... or session blob: */
+      function safeDownloadUrl(u) {
+        if (!u) return "";
+        const trimmed = String(u).trim();
+        if (trimmed.startsWith("./") || trimmed.startsWith("blob:")) return trimmed;
+        try {
+          const parsed = new URL(trimmed);
+          return parsed.protocol === "https:" ? parsed.href : "";
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function safeImgSrc(u) {
+        if (!u) return "";
+        if (u.startsWith("data:image/")) return u;
+        return safeDownloadUrl(u);
+      }
+
+      /* Pure-JS SHA-256 fallback (works even on file:// without HTTPS) */
+      function sha256FallbackBytes(bytes) {
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        const bitLen = bytes.length * 8;
+        const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+        const buf = new Uint8Array(paddedLen);
+        buf.set(bytes);
+        buf[bytes.length] = 0x80;
+        const view = new DataView(buf.buffer);
+        view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+        view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+        const W = new Uint32Array(64);
+        for (let off = 0; off < paddedLen; off += 64) {
+          for (let i = 0; i < 16; i++) W[i] = view.getUint32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = ((W[i-15]>>>7)|(W[i-15]<<25)) ^ ((W[i-15]>>>18)|(W[i-15]<<14)) ^ (W[i-15]>>>3);
+            const s1 = ((W[i-2]>>>17)|(W[i-2]<<15)) ^ ((W[i-2]>>>19)|(W[i-2]<<13)) ^ (W[i-2]>>>10);
+            W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+          }
+          let [a,b,c,d,e,f,g,h] = H;
+          for (let i = 0; i < 64; i++) {
+            const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+            const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0;
+            d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+          H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+        }
+        return H.map(x => x.toString(16).padStart(8, "0")).join("");
+      }
+
+      async function sha256Hex(input) {
+        const bytes = input instanceof Uint8Array ? input : new TextEncoder().encode(String(input));
+        if (window.crypto && crypto.subtle) {
+          try {
+            const digest = await crypto.subtle.digest("SHA-256", bytes);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+          } catch (_) {}
+        }
+        return sha256FallbackBytes(bytes);
+      }
+
+      /* Theme */
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_THEME);
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        } else {
+          const light = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+          document.documentElement.dataset.theme = light ? "light" : "dark";
+        }
+      }
+
+      function toggleTheme() {
+        const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem(STORAGE_THEME, next);
+      }
+
+      /* Light Visitor Deterrent (disabled for admin & inputs) */
+      document.addEventListener("contextmenu", e => {
+        if (isAdmin || ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+        e.preventDefault();
+      });
+      document.addEventListener("keydown", e => {
+        if (isAdmin) return;
+        const k = (e.key || "").toUpperCase();
+        if (k === "F12" || (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(k)) || (e.ctrlKey && ["U", "S"].includes(k))) {
+          e.preventDefault();
+        }
+      });
+
+      /* Storage */
+      function saveLocal() {
+        try {
+          const cleanApps = apps.map(a => ({
+            ...a,
+            versions: (a.versions || []).map(v => ({
+              ...v,
+              url: v.url && v.url.startsWith("blob:") ? (v.fallbackUrl || "") : v.url
+            }))
+          }));
+          localStorage.setItem(STORAGE_APPS, JSON.stringify(cleanApps));
+        } catch (err) {
+          toast("Память браузера заполнена — сделайте экспорт apps.json");
+        }
+      }
+
+      async function loadCatalog() {
+        let loadedFromFile = false;
+        try {
+          const res = await fetch("./apps.json?t=" + Date.now());
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+              apps = data;
+              loadedFromFile = true;
+            }
+          }
+        } catch (_) {}
+
+        const localRaw = localStorage.getItem(STORAGE_APPS);
+        if (localRaw) {
+          try {
+            const localData = JSON.parse(localRaw);
+            if (Array.isArray(localData) && (!loadedFromFile || localData.length >= apps.length)) {
+              apps = localData;
+            }
+          } catch (_) {}
+        }
+
+        syncAdminUI();
+        renderGrid();
+      }
+
+      /* Stats helpers */
+      function getAvgRating(app) {
+        const revs = Array.isArray(app.reviews) ? app.reviews : [];
+        if (!revs.length) return 0;
+        const sum = revs.reduce((acc, r) => acc + (Number(r.stars) || 0), 0);
+        return sum / revs.length;
+      }
+
+      function getOpenBugsCount(app) {
+        const bugs = Array.isArray(app.bugs) ? app.bugs : [];
+        return bugs.filter(b => b.status !== "Исправлено").length;
+      }
+
+      function formatDownloads(n) {
+        const num = Number(n) || 0;
+        if (num >= 1000) return (num / 1000).toFixed(1) + "K";
+        return String(num);
+      }
+
+      /* Admin Auth (5 taps on Salim APK) */
+      function handleBrandTap() {
+        if (isAdmin) {
+          toast("Вы уже в режиме администратора");
+          return;
+        }
+        tapCount += 1;
+        clearTimeout(tapTimer);
+        if (tapCount >= 5) {
+          tapCount = 0;
+          openAuthSheet();
+          return;
+        }
+        tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
+      }
+
+      function getCreds() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_CREDS) || "null"); }
+        catch (_) { return null; }
+      }
+
+      function openAuthSheet() {
+        const creds = getCreds();
+        const isReg = !creds;
+        $("authTitle").textContent = isReg ? "Создание аккаунта" : "Вход администратора";
+        $("authHint").textContent = isReg
+          ? "Первый вход: задайте логин и пароль администратора. Далее будет требоваться только вход."
+          : "Введите логин и пароль владельца Salim APK.";
+        $("authSubmitBtn").textContent = isReg ? "Зарегистрироваться" : "Войти";
+        $("btnResetCreds").style.display = isReg ? "none" : "inline-flex";
+        $("authForm").reset();
+        $("authSheet").classList.add("open");
+      }
+
+      async function onAuthSubmit(e) {
+        e.preventDefault();
+        const lockUntil = Number(localStorage.getItem(STORAGE_LOCK) || "0");
+        if (Date.now() < lockUntil) {
+          const sec = Math.ceil((lockUntil - Date.now()) / 1000);
+          toast(`Блокировка входа: подождите ${sec} сек.`);
+          return;
+        }
+
+        const login = $("aLogin").value.trim();
+        const pass = $("aPass").value;
+        if (!login || !pass) return;
+
+        const creds = getCreds();
+        if (!creds) {
+          const salt = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, "0")).join("");
+          const hash = await sha256Hex(`${salt}:${login}:${pass}`);
+          localStorage.setItem(STORAGE_CREDS, JSON.stringify({ login, salt, hash }));
+          localStorage.removeItem(STORAGE_FAILS);
+          isAdmin = true;
+          sessionStorage.setItem(SESSION_AUTH, "1");
+          closeSheets();
+          syncAdminUI();
+          renderGrid();
+          toast("Аккаунт администратора создан");
+          return;
+        }
+
+        const hash = await sha256Hex(`${creds.salt}:${login}:${pass}`);
+        if (login === creds.login && hash === creds.hash) {
+          localStorage.removeItem(STORAGE_FAILS);
+          isAdmin = true;
+          sessionStorage.setItem(SESSION_AUTH, "1");
+          closeSheets();
+          syncAdminUI();
+          renderGrid();
+          toast("Добро пожаловать, администратор");
+        } else {
+          const fails = Number(localStorage.getItem(STORAGE_FAILS) || "0") + 1;
+          localStorage.setItem(STORAGE_FAILS, String(fails));
+          if (fails >= 5) {
+            localStorage.setItem(STORAGE_LOCK, String(Date.now() + 180000));
+            localStorage.setItem(STORAGE_FAILS, "0");
+            toast("5 ошибок — вход заблокирован на 3 минуты");
+          } else {
+            toast(`Неверный логин или пароль (${fails}/5)`);
+          }
+        }
+      }
+
+      function resetCreds() {
+        if (!confirm("Сбросить сохранённый логин и пароль администратора в этом браузере?")) return;
+        localStorage.removeItem(STORAGE_CREDS);
+        logout();
+        openAuthSheet();
+      }
+
+      function logout() {
+        isAdmin = false;
+        sessionStorage.removeItem(SESSION_AUTH);
+        syncAdminUI();
+        renderGrid();
+        toast("Вы вышли из режима администратора");
+      }
+
+      function syncAdminUI() {
+        $("adminBar").classList.toggle("on", isAdmin);
+      }
+
+      /* APK File Auto-Parser (Name, Version, Size, real SHA-256) */
+      function parseFilenameMeta(fileName) {
+        const clean = String(fileName || "").replace(/\.(apk|aab|zip|xapk)$/i, "");
+        const cleanedRelease = clean.replace(/[-_ ](release|debug|signed|universal|arm64-v8a|armeabi-v7a)$/i, "");
+        const verMatch = cleanedRelease.match(/[-_ ]?v?(\d+(?:\.\d+){1,3}(?:[-_a-z0-9]*)?)$/i);
+        const version = verMatch
+          ? (verMatch[1].toLowerCase().startsWith("v") ? verMatch[1] : "v" + verMatch[1])
+          : "v1.0";
+        const rawName = verMatch ? cleanedRelease.slice(0, verMatch.index) : cleanedRelease;
+        const name = rawName.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim() || "Приложение";
+        return { name, version };
+      }
+
+      async function onApkSelected(file) {
+        if (!file) return;
+        const { name, version } = parseFilenameMeta(file.name);
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(1) + " МБ";
+        draft.fileName = file.name;
+        draft.sizeMb = sizeMb;
+        draft.localBlobUrl = URL.createObjectURL(file);
+
+        if (!$("fName").value.trim()) $("fName").value = name;
+        $("fVer").value = version;
+        if (!$("fUrl").value.trim()) $("fUrl").value = `./apk/${file.name}`;
+
+        $("apkInfo").textContent = `${file.name} · ${sizeMb} · расчёт SHA-256...`;
+
+        if (file.size <= 120 * 1024 * 1024) {
+          try {
+            const ab = await file.arrayBuffer();
+            draft.sha256 = await sha256Hex(new Uint8Array(ab));
+            $("apkInfo").textContent = `${file.name} · ${sizeMb} · ${version} · SHA-256 готов`;
+          } catch (_) {
+            draft.sha256 = "";
+            $("apkInfo").textContent = `${file.name} · ${sizeMb} · ${version}`;
+          }
+        } else {
+          draft.sha256 = "";
+          $("apkInfo").textContent = `${file.name} · ${sizeMb} · ${version}`;
+        }
+      }
+
+      /* Universal Auto-Fit Media Processor (any format, any size -> center crop) */
+      function fitImage(file, targetW, targetH, key) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext("2d");
+            const sr = img.width / img.height;
+            const dr = targetW / targetH;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (sr > dr) {
+              sw = img.height * dr;
+              sx = (img.width - sw) / 2;
+            } else {
+              sh = img.width / dr;
+              sy = (img.height - sh) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            draft[key] = dataUrl;
+            updateEditorPreviews();
+          };
+          img.onerror = () => toast("Не удалось прочитать изображение");
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function updateEditorPreviews() {
+        const pi = $("prevIcon");
+        if (draft.icon) pi.src = draft.icon; else pi.removeAttribute("src");
+
+        [["shot1", "boxShot1", "prevShot1", "lblShot1", "Скриншот 1"],
+         ["shot2", "boxShot2", "prevShot2", "lblShot2", "Скриншот 2"]].forEach(([k, boxId, imgId, lblId, defLbl]) => {
+          const has = !!draft[k];
+          $(boxId).classList.toggle("has-img", has);
+          if (has) {
+            $(imgId).src = draft[k];
+            $(lblId).textContent = "Заменить";
+          } else {
+            $(imgId).removeAttribute("src");
+            $(lblId).textContent = defLbl;
+          }
+        });
+      }
+
+      /* Editor Modal (Add / Update) */
+      function openEditor(appId = "") {
+        if (!isAdmin) return;
+        const existing = appId ? apps.find(a => a.id === appId) : null;
+        $("editorForm").reset();
+        $("editId").value = existing ? existing.id : "";
+        $("editorTitle").textContent = existing ? `Обновить: ${existing.name}` : "Новое приложение";
+        $("btnSaveApp").textContent = existing ? "Опубликовать обновление" : "Сохранить приложение";
+        $("btnDeleteApp").style.display = existing ? "inline-flex" : "none";
+
+        draft = {
+          icon: existing ? (existing.icon || "") : "",
+          shot1: existing ? (existing.shot1 || "") : "",
+          shot2: existing ? (existing.shot2 || "") : "",
+          fileName: "",
+          sizeMb: existing && existing.versions && existing.versions[0] ? (existing.versions[0].size || "") : "",
+          sha256: existing && existing.versions && existing.versions[0] ? (existing.versions[0].sha256 || "") : "",
+          localBlobUrl: ""
+        };
+
+        if (existing) {
+          const latest = (existing.versions || [])[0] || {};
+          $("fName").value = existing.name || "";
+          $("fVer").value = latest.version || "v1.0";
+          $("fStatus").value = existing.status || "Стабильная";
+          $("fMinSdk").value = existing.minSdk || "Android 8.0+";
+          $("fArch").value = existing.arch || "arm64 / universal";
+          $("fDesc").value = existing.description || "";
+          $("fChanges").value = "";
+          $("fUrl").value = latest.fallbackUrl || latest.url || "";
+          $("apkInfo").textContent = "Выберите новый .apk — версия, размер и SHA-256 обновятся сами";
+        } else {
+          $("apkInfo").textContent = "Автоподхват названия, версии, размера и SHA-256";
+        }
+
+        updateEditorPreviews();
+        $("editorSheet").classList.add("open");
+      }
+
+      function onSaveApp(e) {
+        e.preventDefault();
+        if (!isAdmin) return;
+
+        const id = $("editId").value;
+        const name = $("fName").value.trim();
+        const version = $("fVer").value.trim() || "v1.0";
+        const status = $("fStatus").value;
+        const minSdk = $("fMinSdk").value.trim() || "Android 8.0+";
+        const arch = $("fArch").value.trim() || "arm64 / universal";
+        const description = $("fDesc").value.trim();
+        const note = $("fChanges").value.trim();
+        const rawUrl = $("fUrl").value.trim();
+        const cleanUrl = rawUrl ? safeDownloadUrl(rawUrl) : (draft.fileName ? `./apk/${draft.fileName}` : "");
+
+        if (rawUrl && !cleanUrl) {
+          toast("Ссылка должна начинаться с https:// или ./");
+          return;
+        }
+
+        const today = new Date().toLocaleDateString("ru-RU");
+        const verEntry = {
+          version,
+          date: today,
+          size: draft.sizeMb || "",
+          note,
+          sha256: draft.sha256 || "",
+          fileName: draft.fileName || "",
+          url: draft.localBlobUrl || cleanUrl,
+          fallbackUrl: cleanUrl
+        };
+
+        if (id) {
+          const app = apps.find(a => a.id === id);
+          if (!app) return;
+          app.name = name;
+          app.status = status;
+          app.minSdk = minSdk;
+          app.arch = arch;
+          app.description = description;
+          app.icon = draft.icon;
+          app.shot1 = draft.shot1;
+          app.shot2 = draft.shot2;
+          app.updatedAt = Date.now();
+          app.versions = Array.isArray(app.versions) ? app.versions : [];
+          const sameVer = app.versions[0] && app.versions[0].version === version;
+          if (sameVer) {
+            app.versions[0] = { ...app.versions[0], ...verEntry, note: note || app.versions[0].note };
+          } else {
+            app.versions.unshift(verEntry);
+          }
+          toast(`Обновлено: ${name} ${version}`);
+        } else {
+          apps.unshift({
+            id: "app_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+            name,
+            status,
+            minSdk,
+            arch,
+            description,
+            icon: draft.icon,
+            shot1: draft.shot1,
+            shot2: draft.shot2,
+            downloads: 0,
+            updatedAt: Date.now(),
+            versions: [verEntry],
+            reviews: [],
+            bugs: []
+          });
+          toast(`Добавлено: ${name} ${version}`);
+        }
+
+        saveLocal();
+        closeSheets();
+        renderGrid();
+      }
+
+      function deleteCurrentApp() {
+        const id = $("editId").value;
+        if (!isAdmin || !id || !confirm("Удалить это приложение из каталога?")) return;
+        apps = apps.filter(a => a.id !== id);
+        saveLocal();
+        closeSheets();
+        renderGrid();
+        toast("Приложение удалено");
+      }
+
+      /* Export / Import JSON (Admin only) */
+      function exportAppsJson() {
+        if (!isAdmin) return;
+        const clean = apps.map(a => ({
+          ...a,
+          versions: (a.versions || []).map(v => ({
+            ...v,
+            url: v.url && v.url.startsWith("blob:") ? (v.fallbackUrl || "") : v.url
+          }))
+        }));
+        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "apps.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        toast("Файл apps.json сохранён — загрузите его в репозиторий");
+      }
+
+      function importAppsJson(file) {
+        if (!isAdmin || !file) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed)) throw new Error("bad format");
+            apps = parsed;
+            saveLocal();
+            renderGrid();
+            toast(`Импортировано приложений: ${apps.length}`);
+          } catch (_) {
+            toast("Ошибка: неверный файл apps.json");
+          }
+        };
+        r.readAsText(file);
+      }
+
+      /* Share & Download Tracking */
+      async function shareItem(title, text, url) {
+        if (navigator.share) {
+          try { await navigator.share({ title, text, url }); return; } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(url);
+          toast("Ссылка скопирована");
+        } catch (_) {
+          prompt("Скопируйте ссылку:", url);
+        }
+      }
+
+      function triggerDownload(appId, verIndex = 0) {
+        const app = apps.find(a => a.id === appId);
+        if (!app) return;
+        const ver = (app.versions || [])[verIndex];
+        if (!ver) return;
+        const href = safeDownloadUrl(ver.url || ver.fallbackUrl);
+        if (!href) {
+          toast("Файл APK ещё не привязан к этой версии");
+          return;
+        }
+        app.downloads = (Number(app.downloads) || 0) + 1;
+        saveLocal();
+        renderGrid();
+        if (activeDetailId === appId) renderDetail();
+
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = ver.fileName || `${app.name}-${ver.version}.apk`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast(`Загрузка ${app.name} ${ver.version}`);
+      }
+
+      /* Lightbox */
+      function openLightbox(images, startIndex = 0) {
+        viewerImages = images.filter(Boolean);
+        if (!viewerImages.length) return;
+        viewerIdx = Math.max(0, Math.min(startIndex, viewerImages.length - 1));
+        updateLightbox();
+        $("viewer").classList.add("open");
+      }
+
+      function updateLightbox() {
+        $("viewerImg").src = viewerImages[viewerIdx];
+        const multi = viewerImages.length > 1;
+        $("viewerPrev").style.display = multi ? "inline-flex" : "none";
+        $("viewerNext").style.display = multi ? "inline-flex" : "none";
+      }
+
+      /* Render Storefront Grid */
+      function statusPillClass(st) {
+        if (st === "Бета") return "orange";
+        if (st === "Офлайн") return "purple";
+        return "green";
+      }
+
+      function renderGrid() {
+        const q = $("search").value.trim().toLowerCase();
+        const sort = $("sortSelect").value;
+
+        let list = apps.filter(a => {
+          const latest = (a.versions || [])[0] || {};
+          const matchFilter = activeFilter === "all" || (a.status || "Стабильная") === activeFilter;
+          const matchQuery = !q ||
+            (a.name || "").toLowerCase().includes(q) ||
+            (a.description || "").toLowerCase().includes(q) ||
+            (latest.version || "").toLowerCase().includes(q);
+          return matchFilter && matchQuery;
+        });
+
+        if (sort === "downloads") {
+          list.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+        } else if (sort === "rating") {
+          list.sort((a, b) => getAvgRating(b) - getAvgRating(a));
+        } else {
+          list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        }
+
+        $("catalogSub").textContent = apps.length
+          ? `Доступно приложений: ${apps.length}`
+          : "Прямое скачивание без регистрации";
+
+        const grid = $("grid");
+        if (!list.length) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <h3>${apps.length ? "Ничего не найдено" : "Каталог пока пуст"}</h3>
+              <p style="margin:0;font-size:13.5px;">${
+                apps.length
+                  ? "Попробуйте изменить запрос или фильтр."
+                  : "Приложения появятся здесь сразу после публикации."
+              }</p>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = list.map((a, idx) => {
+          const latest = (a.versions || [])[0] || { version: "v1.0" };
+          const avg = getAvgRating(a);
+          const revCount = (a.reviews || []).length;
+          const openBugs = getOpenBugsCount(a);
+          const initial = esc((a.name || "A").trim().charAt(0).toUpperCase());
+          const iconSrc = safeImgSrc(a.icon);
+          const s1 = safeImgSrc(a.shot1);
+          const s2 = safeImgSrc(a.shot2);
+          const hasDl = !!safeDownloadUrl(latest.url || latest.fallbackUrl);
+
+          return `
+            <article class="card" style="animation-delay:${Math.min(idx * 40, 240)}ms" data-app-id="${esc(a.id)}">
+              <div class="card-top" data-action="detail">
+                ${iconSrc ? `<img class="app-icon" src="${esc(iconSrc)}" alt="" />` : `<div class="app-icon">${initial}</div>`}
+                <div class="app-head-info">
+                  <div class="app-title">${esc(a.name)}</div>
+                  <div class="badges-line">
+                    <span class="pill blue">${esc(latest.version || "v1.0")}</span>
+                    <span class="pill ${statusPillClass(a.status)}">${esc(a.status || "Стабильная")}</span>
+                    ${latest.size ? `<span class="pill">${esc(latest.size)}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-stats">
+                <span class="stat-item"><span class="star-gold">★</span> ${avg ? avg.toFixed(1) : "—"} (${revCount})</span>
+                <span class="stat-item">↓ ${formatDownloads(a.downloads)}</span>
+                ${openBugs ? `<span class="stat-item" style="color:var(--orange);margin-left:auto;">Багов: ${openBugs}</span>` : ""}
+              </div>
+
+              <p class="desc" data-action="detail">${esc(a.description || "")}</p>
+
+              <div class="shots-2">
+                <div class="shot-slot" data-action="shot" data-idx="0">
+                  ${s1 ? `<img src="${esc(s1)}" alt="" loading="lazy" />` : `<div class="shot-empty">Скриншот 1</div>`}
+                </div>
+                <div class="shot-slot" data-action="shot" data-idx="1">
+                  ${s2 ? `<img src="${esc(s2)}" alt="" loading="lazy" />` : `<div class="shot-empty">Скриншот 2</div>`}
+                </div>
+              </div>
+
+              <div class="card-actions">
+                <button class="btn ${hasDl ? "primary" : ""} dl-main" data-action="download">
+                  ${hasDl ? "Скачать APK" : "Открыть"}
+                </button>
+                <button class="btn" data-action="detail">Отзывы</button>
+                <button class="btn icon-only" data-action="share" title="Поделиться">↗</button>
+                ${isAdmin ? `<button class="btn" data-action="edit">Изм.</button>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      /* Render Detail Sheet (Overview / Reviews / Bugs) */
+      function openDetail(appId, tab = "overview") {
+        activeDetailId = appId;
+        activeDetailTab = tab;
+        draftRating = 5;
+        renderDetail();
+        $("detailSheet").classList.add("open");
+      }
+
+      function renderDetail() {
+        const app = apps.find(a => a.id === activeDetailId);
+        if (!app) return;
+        const versions = Array.isArray(app.versions) ? app.versions : [];
+        const latest = versions[0] || { version: "v1.0" };
+        const reviews = Array.isArray(app.reviews) ? app.reviews : [];
+        const bugs = Array.isArray(app.bugs) ? app.bugs : [];
+        const avg = getAvgRating(app);
+        const iconSrc = safeImgSrc(app.icon);
+        const initial = esc((app.name || "A").trim().charAt(0).toUpperCase());
+        const s1 = safeImgSrc(app.shot1);
+        const s2 = safeImgSrc(app.shot2);
+
+        let tabContent = "";
+
+        if (activeDetailTab === "overview") {
+          tabContent = `
+            <div class="info-box">
+              <div style="font-weight:700;margin-bottom:4px;">Описание</div>
+              <div style="color:var(--muted);white-space:pre-wrap;">${esc(app.description || "Нет описания.")}</div>
+              ${latest.note ? `<div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--sep);"><strong>Что нового (${esc(latest.version)}):</strong><div style="color:var(--muted);margin-top:3px;white-space:pre-wrap;">${esc(latest.note)}</div></div>` : ""}
+            </div>
+
+            ${(s1 || s2) ? `
+              <div class="shots-2" style="margin-bottom:12px;">
+                <div class="shot-slot" data-detail-shot="0">${s1 ? `<img src="${esc(s1)}" alt="" />` : `<div class="shot-empty">Скриншот 1</div>`}</div>
+                <div class="shot-slot" data-detail-shot="1">${s2 ? `<img src="${esc(s2)}" alt="" />` : `<div class="shot-empty">Скриншот 2</div>`}</div>
+              </div>
+            ` : ""}
+
+            <div class="info-box">
+              <div style="font-weight:700;margin-bottom:4px;">Совместимость и проверка</div>
+              <div style="font-size:13px;color:var(--muted);">
+                Система: <b>${esc(app.minSdk || "Android 8.0+")}</b> · Архитектура: <b>${esc(app.arch || "arm64 / universal")}</b>
+              </div>
+              ${latest.sha256 ? `<div class="sha-line selectable" data-copy-sha="${esc(latest.sha256)}" title="Нажмите, чтобы скопировать">SHA-256: ${esc(latest.sha256)}</div>` : ""}
+            </div>
+
+            <div class="info-box">
+              <div style="font-weight:700;margin-bottom:8px;">История версий (${versions.length})</div>
+              ${versions.map((v, i) => `
+                <div class="ver-row">
+                  <div>
+                    <div><strong>${esc(v.version)}</strong> <span style="font-size:12px;color:var(--muted);">${esc(v.date || "")} ${v.size ? "· " + esc(v.size) : ""}</span></div>
+                    ${v.note ? `<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${esc(v.note)}</div>` : ""}
+                  </div>
+                  <button class="btn ${i === 0 ? "primary" : ""}" data-dl-ver="${i}">Скачать</button>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else if (activeDetailTab === "reviews") {
+          const counts = [5, 4, 3, 2, 1].map(st => reviews.filter(r => Number(r.stars) === st).length);
+          const maxC = Math.max(1, reviews.length);
+
+          tabContent = `
+            <div class="rating-summary">
+              <div>
+                <div class="rating-big">${avg ? avg.toFixed(1) : "0.0"}</div>
+                <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:4px;">Оценок: ${reviews.length}</div>
+              </div>
+              <div class="rating-bars">
+                ${[5, 4, 3, 2, 1].map((st, idx) => `
+                  <div class="r-bar-row">
+                    <span>${st}★</span>
+                    <div class="r-track"><div class="r-fill" style="width:${Math.round((counts[idx] / maxC) * 100)}%"></div></div>
+                    <span style="min-width:18px;text-align:right;">${counts[idx]}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <form id="reviewForm" style="margin-bottom:14px;">
+              <div class="group">
+                <div class="row-inp">
+                  <label>Ваша оценка</label>
+                  <div class="star-picker" id="starPicker">
+                    ${[1, 2, 3, 4, 5].map(n => `<span data-star="${n}" class="${n <= draftRating ? "lit" : ""}">★</span>`).join("")}
+                  </div>
+                </div>
+                <div class="row-inp">
+                  <label for="revAuthor">Имя (необязательно)</label>
+                  <input id="revAuthor" placeholder="Гость" />
+                </div>
+                <div class="row-inp">
+                  <label for="revText">Комментарий</label>
+                  <textarea id="revText" required placeholder="Как работает приложение?"></textarea>
+                </div>
+              </div>
+              <button type="submit" class="btn primary block">Оставить отзыв</button>
+            </form>
+
+            ${reviews.length ? reviews.map(r => `
+              <div class="feed-item">
+                <div class="feed-head">
+                  <strong>${esc(r.author || "Гость")}</strong>
+                  <span style="color:#ffb800;font-weight:700;">${"★".repeat(Number(r.stars) || 5)}</span>
+                  <span style="font-size:11.5px;color:var(--muted);margin-left:auto;">${esc(r.date || "")}</span>
+                </div>
+                <p class="feed-text">${esc(r.text || "")}</p>
+                ${r.reply ? `<div class="author-reply"><strong>Ответ автора:</strong> ${esc(r.reply)}</div>` : ""}
+                ${isAdmin ? `
+                  <div style="display:flex;gap:8px;margin-top:8px;">
+                    <button class="btn" data-reply-rev="${esc(r.id)}">Ответить</button>
+                    <button class="btn danger" data-del-rev="${esc(r.id)}">Удалить</button>
+                  </div>
+                ` : ""}
+              </div>
+            `).join("") : `<div class="info-box" style="text-align:center;color:var(--muted);">Пока нет отзывов — будьте первым!</div>`}
+          `;
+        } else {
+          const bugBadge = st => st === "Исправлено" ? "green" : (st === "В работе" ? "blue" : "orange");
+          const sevBadge = sv => sv === "Критичный" ? "red" : (sv === "Средний" ? "orange" : "blue");
+
+          tabContent = `
+            <form id="bugForm" style="margin-bottom:14px;">
+              <div class="group">
+                <div class="two-col">
+                  <div class="row-inp">
+                    <label for="bugDevice">Телефон / Android</label>
+                    <input id="bugDevice" required placeholder="Например: Samsung A07, Android 14" />
+                  </div>
+                  <div class="row-inp">
+                    <label for="bugSev">Важность</label>
+                    <select id="bugSev">
+                      <option value="Средний">Средний</option>
+                      <option value="Критичный">Критичный</option>
+                      <option value="Мелкий">Мелкий</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row-inp">
+                  <label for="bugDesc">Описание проблемы / багов</label>
+                  <textarea id="bugDesc" required placeholder="Что произошло и после каких действий?"></textarea>
+                </div>
+              </div>
+              <button type="submit" class="btn danger block">Сообщить о баге</button>
+            </form>
+
+            ${bugs.length ? bugs.map(b => `
+              <div class="feed-item">
+                <div class="feed-head">
+                  <span class="pill ${bugBadge(b.status)}">${esc(b.status || "Новый")}</span>
+                  <span class="pill ${sevBadge(b.severity)}">${esc(b.severity || "Средний")}</span>
+                  <span class="pill">${esc(b.appVersion || latest.version)}</span>
+                  <span style="font-size:11.5px;color:var(--muted);margin-left:auto;">${esc(b.date || "")}</span>
+                </div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">Устройство: <b>${esc(b.device || "Не указано")}</b></div>
+                <p class="feed-text">${esc(b.description || "")}</p>
+                ${b.reply ? `<div class="author-reply"><strong>Ответ автора:</strong> ${esc(b.reply)}</div>` : ""}
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                  <button class="btn" data-copy-bug="${esc(b.id)}">Скопировать отчёт</button>
+                  ${isAdmin ? `
+                    <button class="btn" data-bug-status="${esc(b.id)}">Сменить статус</button>
+                    <button class="btn" data-reply-bug="${esc(b.id)}">Ответить</button>
+                    <button class="btn danger" data-del-bug="${esc(b.id)}">Удалить</button>
+                  ` : ""}
+                </div>
+              </div>
+            `).join("") : `<div class="info-box" style="text-align:center;color:var(--muted);">Открытых багов пока нет.</div>`}
+          `;
+        }
+
+        $("detailBody").innerHTML = `
+          <div class="sheet-head">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              ${iconSrc ? `<img class="app-icon" style="width:44px;height:44px;border-radius:12px;" src="${esc(iconSrc)}" alt="" />` : `<div class="app-icon" style="width:44px;height:44px;border-radius:12px;font-size:18px;">${initial}</div>`}
+              <div style="min-width:0;">
+                <h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(app.name)}</h2>
+                <div style="font-size:12px;color:var(--muted);">${esc(latest.version || "v1.0")} · ${esc(app.status || "Стабильная")}</div>
+              </div>
+            </div>
+            <button class="btn" data-close>Закрыть</button>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button class="btn primary block" style="flex:1;" data-dl-ver="0">Скачать APK (${esc(latest.version || "v1.0")})</button>
+            <button class="btn" id="detailShareBtn">Поделиться</button>
+            ${isAdmin ? `<button class="btn" id="detailEditBtn">Обновить</button>` : ""}
+          </div>
+
+          <div class="metrics-strip">
+            <div><div class="m-val"><span class="star-gold">★</span> ${avg ? avg.toFixed(1) : "—"}</div><div class="m-lbl">${reviews.length} отзывов</div></div>
+            <div><div class="m-val">${formatDownloads(app.downloads)}</div><div class="m-lbl">Скачиваний</div></div>
+            <div><div class="m-val">${esc(latest.size || "APK")}</div><div class="m-lbl">Размер</div></div>
+            <div><div class="m-val">${bugs.length}</div><div class="m-lbl">Баг-репортов</div></div>
+          </div>
+
+          <div class="seg-tabs">
+            <button class="seg-tab ${activeDetailTab === "overview" ? "active" : ""}" data-tab="overview">Обзор</button>
+            <button class="seg-tab ${activeDetailTab === "reviews" ? "active" : ""}" data-tab="reviews">Отзывы (${reviews.length})</button>
+            <button class="seg-tab ${activeDetailTab === "bugs" ? "active" : ""}" data-tab="bugs">Баги (${bugs.length})</button>
+          </div>
+
+          <div>${tabContent}</div>
+        `;
+      }
+
+      function closeSheets() {
+        document.querySelectorAll(".sheet-bg").forEach(s => s.classList.remove("open"));
+      }
+
+      /* Event Delegation & Bindings */
+      $("brandTap").addEventListener("click", handleBrandTap);
+      $("btnTheme").addEventListener("click", toggleTheme);
+      $("btnShareSite").addEventListener("click", () => shareItem("Salim APK", "Каталог APK-приложений", location.href));
+      $("btnAddNew").addEventListener("click", () => openEditor(""));
+      $("btnExportJson").addEventListener("click", exportAppsJson);
+      $("inImportJson").addEventListener("change", e => { importAppsJson(e.target.files[0]); e.target.value = ""; });
+      $("btnLogout").addEventListener("click", logout);
+      $("btnResetCreds").addEventListener("click", resetCreds);
+      $("btnDeleteApp").addEventListener("click", deleteCurrentApp);
+
+      $("authForm").addEventListener("submit", onAuthSubmit);
+      $("editorForm").addEventListener("submit", onSaveApp);
+
+      $("inApk").addEventListener("change", e => onApkSelected(e.target.files[0]));
+      $("inIcon").addEventListener("change", e => fitImage(e.target.files[0], 256, 256, "icon"));
+      $("inShot1").addEventListener("change", e => fitImage(e.target.files[0], 720, 1280, "shot1"));
+      $("inShot2").addEventListener("change", e => fitImage(e.target.files[0], 720, 1280, "shot2"));
+
+      $("search").addEventListener("input", renderGrid);
+      $("sortSelect").addEventListener("change", renderGrid);
+
+      $("filterChips").addEventListener("click", e => {
+        const btn = e.target.closest(".chip");
+        if (!btn) return;
+        activeFilter = btn.dataset.filter;
+        $("filterChips").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+        renderGrid();
+      });
+
+      /* Card Clicks */
+      $("grid").addEventListener("click", e => {
+        const card = e.target.closest(".card");
+        if (!card) return;
+        const appId = card.dataset.appId;
+        const app = apps.find(a => a.id === appId);
+        if (!app) return;
+
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        const action = target.dataset.action;
+
+        if (action === "detail") {
+          openDetail(appId, target.textContent.includes("Отзывы") ? "reviews" : "overview");
+        } else if (action === "download") {
+          const latest = (app.versions || [])[0] || {};
+          if (safeDownloadUrl(latest.url || latest.fallbackUrl)) {
+            triggerDownload(appId, 0);
+          } else {
+            openDetail(appId, "overview");
+          }
+        } else if (action === "share") {
+          const url = location.href.split("#")[0] + "#" + encodeURIComponent(app.id);
+          shareItem(`${app.name} — Salim APK`, app.description || "", url);
+        } else if (action === "edit") {
+          openEditor(appId);
+        } else if (action === "shot") {
+          const idx = Number(target.dataset.idx) || 0;
+          const imgs = [safeImgSrc(app.shot1), safeImgSrc(app.shot2)].filter(Boolean);
+          if (imgs.length) openLightbox(imgs, Math.min(idx, imgs.length - 1));
+        }
+      });
+
+      /* Detail Sheet Events */
+      $("detailBody").addEventListener("click", e => {
+        if (e.target.closest("[data-close]")) { closeSheets(); return; }
+        const app = apps.find(a => a.id === activeDetailId);
+        if (!app) return;
+
+        const tabBtn = e.target.closest("[data-tab]");
+        if (tabBtn) {
+          activeDetailTab = tabBtn.dataset.tab;
+          renderDetail();
+          return;
+        }
+
+        const dlBtn = e.target.closest("[data-dl-ver]");
+        if (dlBtn) {
+          triggerDownload(app.id, Number(dlBtn.dataset.dlVer) || 0);
+          return;
+        }
+
+        if (e.target.id === "detailShareBtn") {
+          const url = location.href.split("#")[0] + "#" + encodeURIComponent(app.id);
+          shareItem(`${app.name} — Salim APK`, app.description || "", url);
+          return;
+        }
+        if (e.target.id === "detailEditBtn") {
+          closeSheets();
+          openEditor(app.id);
+          return;
+        }
+
+        const shotEl = e.target.closest("[data-detail-shot]");
+        if (shotEl) {
+          const imgs = [safeImgSrc(app.shot1), safeImgSrc(app.shot2)].filter(Boolean);
+          if (imgs.length) openLightbox(imgs, Number(shotEl.dataset.detailShot) || 0);
+          return;
+        }
+
+        const shaEl = e.target.closest("[data-copy-sha]");
+        if (shaEl) {
+          navigator.clipboard?.writeText(shaEl.dataset.copySha).then(() => toast("SHA-256 скопирован"));
+          return;
+        }
+
+        const starEl = e.target.closest("[data-star]");
+        if (starEl) {
+          draftRating = Number(starEl.dataset.star) || 5;
+          $("starPicker")?.querySelectorAll("span").forEach(s => {
+            s.classList.toggle("lit", Number(s.dataset.star) <= draftRating);
+          });
+          return;
+        }
+
+        const copyBug = e.target.closest("[data-copy-bug]");
+        if (copyBug) {
+          const b = (app.bugs || []).find(x => x.id === copyBug.dataset.copyBug);
+          if (b) {
+            const report = `Баг-репорт: ${app.name} (${b.appVersion})\nУстройство: ${b.device}\nВажность: ${b.severity}\nПроблема: ${b.description}`;
+            navigator.clipboard?.writeText(report).then(() => toast("Отчёт скопирован для отправки"));
+          }
+          return;
+        }
+
+        if (isAdmin) {
+          const delRev = e.target.closest("[data-del-rev]");
+          if (delRev) {
+            app.reviews = (app.reviews || []).filter(r => r.id !== delRev.dataset.delRev);
+            saveLocal(); renderDetail(); renderGrid();
+            return;
+          }
+          const replyRev = e.target.closest("[data-reply-rev]");
+          if (replyRev) {
+            const r = (app.reviews || []).find(x => x.id === replyRev.dataset.replyRev);
+            if (r) {
+              const txt = prompt("Ответ автора на отзыв:", r.reply || "");
+              if (txt !== null) { r.reply = txt.trim(); saveLocal(); renderDetail(); }
+            }
+            return;
+          }
+          const bugSt = e.target.closest("[data-bug-status]");
+          if (bugSt) {
+            const b = (app.bugs || []).find(x => x.id === bugSt.dataset.bugStatus);
+            if (b) {
+              const order = ["Новый", "В работе", "Исправлено"];
+              b.status = order[(order.indexOf(b.status) + 1) % order.length];
+              saveLocal(); renderDetail(); renderGrid();
+            }
+            return;
+          }
+          const replyBug = e.target.closest("[data-reply-bug]");
+          if (replyBug) {
+            const b = (app.bugs || []).find(x => x.id === replyBug.dataset.replyBug);
+            if (b) {
+              const txt = prompt("Ответ автора по багу:", b.reply || "");
+              if (txt !== null) { b.reply = txt.trim(); saveLocal(); renderDetail(); }
+            }
+            return;
+          }
+          const delBug = e.target.closest("[data-del-bug]");
+          if (delBug) {
+            app.bugs = (app.bugs || []).filter(x => x.id !== delBug.dataset.delBug);
+            saveLocal(); renderDetail(); renderGrid();
+            return;
+          }
+        }
+      });
+
+      $("detailBody").addEventListener("submit", e => {
+        const app = apps.find(a => a.id === activeDetailId);
+        if (!app) return;
+
+        if (e.target.id === "reviewForm") {
+          e.preventDefault();
+          const author = $("revAuthor").value.trim() || "Гость";
+          const text = $("revText").value.trim();
+          if (!text) return;
+          app.reviews = Array.isArray(app.reviews) ? app.reviews : [];
+          app.reviews.unshift({
+            id: "rev_" + Date.now().toString(36),
+            author,
+            stars: draftRating,
+            text,
+            date: new Date().toLocaleDateString("ru-RU"),
+            reply: ""
+          });
+          saveLocal();
+          renderDetail();
+          renderGrid();
+          toast("Отзыв опубликован");
+        }
+
+        if (e.target.id === "bugForm") {
+          e.preventDefault();
+          const device = $("bugDevice").value.trim();
+          const severity = $("bugSev").value;
+          const description = $("bugDesc").value.trim();
+          if (!device || !description) return;
+          const latest = (app.versions || [])[0] || { version: "v1.0" };
+          app.bugs = Array.isArray(app.bugs) ? app.bugs : [];
+          app.bugs.unshift({
+            id: "bug_" + Date.now().toString(36),
+            device,
+            severity,
+            description,
+            appVersion: latest.version || "v1.0",
+            status: "Новый",
+            date: new Date().toLocaleDateString("ru-RU"),
+            reply: ""
+          });
+          saveLocal();
+          renderDetail();
+          renderGrid();
+          toast("Баг-репорт добавлен");
+        }
+      });
+
+      /* Global sheet & lightbox close */
+      document.querySelectorAll(".sheet-bg").forEach(bg => {
+        bg.addEventListener("click", e => {
+          if (e.target === bg || e.target.closest("[data-close]")) closeSheets();
+        });
+      });
+
+      $("viewer").addEventListener("click", e => {
+        if (e.target.id === "viewerPrev") {
+          viewerIdx = (viewerIdx - 1 + viewerImages.length) % viewerImages.length;
+          updateLightbox();
+        } else if (e.target.id === "viewerNext") {
+          viewerIdx = (viewerIdx + 1) % viewerImages.length;
+          updateLightbox();
+        } else if (e.target.id === "viewer") {
+          $("viewer").classList.remove("open");
+        }
+      });
+
+      /* Open specific app via #hash link */
+      function checkHash() {
+        const id = decodeURIComponent(location.hash.replace(/^#/, ""));
+        if (id && apps.some(a => a.id === id)) {
+          openDetail(id, "overview");
+        }
+      }
+
+      initTheme();
+      loadCatalog().then(checkHash);
+    })();
+  </script>
+</body>
+</html>
