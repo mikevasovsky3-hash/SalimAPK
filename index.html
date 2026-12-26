@@ -1815,6 +1815,7 @@
       const MAX_UPLOAD_BYTES      = 50 * 1024 * 1024;
       const TUS_CHUNK_SIZE        = 6 * 1024 * 1024;
       const STORE_APP_STATUS_KEY  = "__salim_store_release__";
+      const STORE_NATIVE_KEY      = "__salim_store_native__";
 
       const CACHE_APPS_KEY        = "salim_apk_offline_cache_v4";
       const CACHE_STORE_KEY       = "salim_apk_store_release_cache_v1";
@@ -1863,6 +1864,8 @@
       let activeUploadState = null;
       let installedAppsIndex = [];
       const activeDownloads = new Map();
+      // Отслеживание нативного скачивания и установки APK внутри Android-приложения
+      const nativeDownloads = new Map();
 
       let draft = {
         apkFile: null,
@@ -1890,10 +1893,6 @@
        * УНИВЕРСАЛЬНЫЙ АЛГОРИТМ РАСПОЗНАВАНИЯ УСТАНОВЛЕННЫХ ПРИЛОЖЕНИЙ
        * ========================================================================= */
 
-      /**
-       * Универсальная таблица транслитерации кириллицы в латиницу
-       * для сопоставления названий на разных языках без хардкода.
-       */
       const CYRILLIC_TO_LATIN_MAP = {
         "а": "a",  "б": "b",  "в": "v",  "г": "g",  "д": "d",
         "е": "e",  "ё": "e",  "ж": "zh", "з": "z",  "и": "i",
@@ -1905,9 +1904,6 @@
         "і": "i",  "ї": "yi", "є": "ye", "ґ": "g",  "ў": "u"
       };
 
-      /**
-       * Приведение к нижнему регистру и фонетически близких букв (ё→е, q→k, w→v).
-       */
       function applyPhoneticEquivalents(str) {
         return String(str || "")
           .toLowerCase()
@@ -1916,9 +1912,6 @@
           .replace(/w/g, "v");
       }
 
-      /**
-       * Универсальная транслитерация кириллицы в латиницу.
-       */
       function transliterateToLatin(str) {
         const lowered = String(str || "").toLowerCase().replace(/ё/g, "е");
         let out = "";
@@ -1931,9 +1924,6 @@
         return out;
       }
 
-      /**
-       * Убирает кавычки, пробелы, дефисы и любые спецсимволы (оставляет только буквы и цифры).
-       */
       function stripNonAlnum(str) {
         try {
           return String(str || "").replace(/[^\p{L}\p{N}]+/gu, "");
@@ -1942,23 +1932,14 @@
         }
       }
 
-      /**
-       * Прямая нормализация строки (регистр + фонетическая свёртка + только буквы/цифры).
-       */
       function normalizeAppString(str) {
         return stripNonAlnum(applyPhoneticEquivalents(str));
       }
 
-      /**
-       * Транслитерированная нормализация строки (кириллица→латиница + фонетическая свёртка + только буквы/цифры).
-       */
       function normalizeAppStringTranslit(str) {
         return stripNonAlnum(applyPhoneticEquivalents(transliterateToLatin(str)));
       }
 
-      /**
-       * Возвращает множество нормализованных форм строки (прямая + транслитерированная).
-       */
       function buildNormalizedForms(str) {
         const forms = new Set();
         const raw = String(str || "").trim();
@@ -1970,16 +1951,10 @@
         return forms;
       }
 
-      /**
-       * Строит универсальный фонетический ключ:
-       * транслитерация кириллицы → латиницы, q→k, w→v, kh→h, gh→g,
-       * удаление всего кроме букв/цифр, удаление гласных a/e/i/o/u/y
-       * и схлопывание повторяющихся подряд согласных.
-       */
       function buildPhoneticKey(str) {
         const raw = String(str || "").trim();
         if (!raw) return "";
-        const latin = transliterateToLatin(
+        return transliterateToLatin(
           raw.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
         )
           .toLowerCase()
@@ -1990,12 +1965,8 @@
           .replace(/[^a-z0-9]+/g, "")
           .replace(/[aeiouy]+/g, "")
           .replace(/([a-z])\1+/g, "$1");
-        return latin;
       }
 
-      /**
-       * Разбивает текст на нормализованные слова (для строгого поиска цельных слов/фраз в описании).
-       */
       function tokenizeForDescription(str, useTranslit) {
         const prepared = useTranslit
           ? applyPhoneticEquivalents(transliterateToLatin(str))
@@ -2007,10 +1978,6 @@
         }
       }
 
-      /**
-       * Собирает множество всех цельных слов и непрерывных фраз (1..8 слов) длиной >= 5 символов
-       * из текста описания карточки (в прямой и транслитерированной формах).
-       */
       function buildDescriptionPhraseSet(description) {
         const phrases = new Set();
         const text = String(description || "").trim();
@@ -2033,10 +2000,6 @@
         return phrases;
       }
 
-      /**
-       * Собирает множество фонетических ключей (длиной >= 5) для цельных слов
-       * и непрерывных фраз (1..8 слов) из текста описания карточки.
-       */
       function buildDescriptionPhoneticPhraseSet(description) {
         const phrases = new Set();
         const text = String(description || "").trim();
@@ -2058,17 +2021,11 @@
         return phrases;
       }
 
-      /**
-       * Безопасное извлечение положительного целочисленного versionCode (или 0).
-       */
       function parsePositiveVersionCode(val) {
         const n = Number(val);
         return Number.isFinite(n) && n > 0 ? Math.trunc(n) : 0;
       }
 
-      /**
-       * Очистка строки версии: убирает ведущий v/V и любые суффиксы сборки после '-' или '+'.
-       */
       function cleanVersionString(v) {
         return String(v || "")
           .trim()
@@ -2077,9 +2034,6 @@
           .trim();
       }
 
-      /**
-       * Форматирование короткой подписи версии вида "v1.0.2" для бейджа обновления.
-       */
       function formatVersionBadgeTag(v) {
         const cleaned = cleanVersionString(v);
         if (cleaned) return `v${cleaned}`;
@@ -2087,9 +2041,6 @@
         return fallback ? `v${fallback}` : "v?";
       }
 
-      /**
-       * Универсальное сравнение строковых версий по числовым сегментам (например, 1.0.10 > 1.0.2).
-       */
       function compareVersions(a, b) {
         const ca = cleanVersionString(a);
         const cb = cleanVersionString(b);
@@ -2115,11 +2066,6 @@
         return 0;
       }
 
-      /**
-       * Сравнение установленной версии и версии на сайте через мост SalimAPKStore.compareVersions
-       * с локальным фолбэком по очищенным версиям.
-       * Возвращает: -1 (установлена более старая), 0 (равны), 1 (установлена новее).
-       */
       function compareInstalledWithRemoteVersion(installedVersion, remoteVersion) {
         const instStr = String(installedVersion || "").trim();
         const remStr = String(remoteVersion || "").trim();
@@ -2136,10 +2082,6 @@
         return compareVersions(instStr, remStr);
       }
 
-      /**
-       * Индексирует массив установленных приложений из window.SalimAPKStore.getInstalledApps()
-       * для быстрого многоступенчатого и фонетического сопоставления.
-       */
       function indexInstalledApps(raw) {
         if (!raw) return [];
         let list = raw;
@@ -2165,13 +2107,11 @@
             const cleanVersionName = String(item.cleanVersionName || "").trim();
             const versionCode = parsePositiveVersionCode(item.versionCode);
 
-            // Кандидаты для Уровня 2: name, englishName, каждый элемент aliases и их транслитерации
             const nameKeys = new Set();
             [name, englishName, ...aliases].forEach(label => {
               buildNormalizedForms(label).forEach(k => nameKeys.add(k));
             });
 
-            // Кандидаты для Уровня 3: name и englishName (и их транслитерации), строго >= 5 символов
             const descKeys = new Set();
             [name, englishName].forEach(label => {
               buildNormalizedForms(label).forEach(k => {
@@ -2179,7 +2119,6 @@
               });
             });
 
-            // Фонетические ключи из моста (phoneticKey / phoneticKeys) и вычисленные локально
             const rawPhoneticKeys = [];
             if (typeof item.phoneticKey === "string" && item.phoneticKey.trim()) {
               rawPhoneticKeys.push(item.phoneticKey.trim());
@@ -2231,9 +2170,6 @@
           });
       }
 
-      /**
-       * Получает свежий список установленных приложений через мост SalimAPKStore.
-       */
       function fetchInstalledApps(event = null) {
         if (!isInsideSalimAppEnv()) {
           installedAppsIndex = [];
@@ -2249,7 +2185,6 @@
           console.warn("SalimAPKStore.getInstalledApps error:", err);
         }
 
-        // Резерв: если событие salim-installed-apps-changed передало список в detail
         if (!raw && event && event.detail) {
           if (Array.isArray(event.detail) || typeof event.detail === "string") {
             raw = event.detail;
@@ -2262,15 +2197,6 @@
         return installedAppsIndex;
       }
 
-      /**
-       * Многоступенчатое сопоставление карточки со списком установленных приложений:
-       * - Уровень 1 (точный): совпадение по packageName (без учёта регистра), если указан у карточки.
-       * - Уровень 2 (по именам + фонетический): точное совпадение нормализованного заголовка карточки
-       *   с name, englishName, aliases и их транслитерированными формами; затем фонетический ключ (длина >= 4).
-       * - Уровень 3 (по описанию + фонетический): если у карточки не задан packageName, ищем вхождение
-       *   нормализованного name/englishName или фонетического ключа (>= 5 символов) как цельного слова/фразы
-       *   в описании карточки; при нескольких совпадениях выбираем самое длинное.
-       */
       function matchInstalledApp(app) {
         if (!app || !isInsideSalimAppEnv() || !installedAppsIndex.length) return null;
 
@@ -2316,7 +2242,6 @@
 
         // Уровень 3: резервный поиск по описанию для карточек без packageName
         if (!cardPkgKey && app.description) {
-          // Уровень 3а: точное вхождение нормализованного имени (>= 5 символов) как цельного слова/фразы
           const descPhrases = buildDescriptionPhraseSet(app.description);
           if (descPhrases.size > 0) {
             let bestMatch = null;
@@ -2337,7 +2262,6 @@
             if (bestMatch) return bestMatch;
           }
 
-          // Уровень 3б: фонетическое вхождение (>= 5 символов) как цельного слова/фразы в описании
           const descPhoneticPhrases = buildDescriptionPhoneticPhraseSet(app.description);
           if (descPhoneticPhrases.size > 0) {
             let bestMatch = null;
@@ -2362,16 +2286,12 @@
         return null;
       }
 
-      /**
-       * Вычисляет состояние установки и кнопок для карточки.
-       */
       function getAppInstallState(app) {
         const latest = (app && app.versions && app.versions[0]) || {};
         const hasDl = !!safeHttpsUrl(latest.url);
         const siteVerRaw = latest.version || "v1.0";
         const siteTag = formatVersionBadgeTag(siteVerRaw);
 
-        // В обычном браузере всегда остаётся стандартное поведение («Скачать»)
         if (!isInsideSalimAppEnv()) {
           return {
             status: "browser",
@@ -2411,7 +2331,6 @@
           ? compareInstalledWithRemoteVersion(installedVerForCmp, siteVerRaw)
           : 0;
 
-        // Строго: если версия на сайте новее (compareVersions === -1) → «Обновить» + «Открыть»
         if (hasComparableVerStrings && verCmp === -1) {
           return {
             status: "update",
@@ -2423,7 +2342,6 @@
           };
         }
 
-        // Строго: если установленная версия новее (compareVersions === 1) → всегда «Открыть»
         if (hasComparableVerStrings && verCmp === 1) {
           return {
             status: "installed",
@@ -2435,9 +2353,6 @@
           };
         }
 
-        // Если строковые версии равны (verCmp === 0) или не заданы:
-        // обновляем по versionCode ТОЛЬКО если оба > 0, remote.versionCode > installed.versionCode
-        // и это реальный номер сборки (а не синтетический deriveVersionCode из формы сайта).
         const isSyntheticSiteCode = siteVerCode === deriveVersionCode(siteVerRaw);
         const hasRealNewerBuild =
           siteVerCode > 0 &&
@@ -2468,9 +2383,6 @@
         };
       }
 
-      /**
-       * Открытие установленного приложения через window.SalimAPKStore.openApp(packageName).
-       */
       function openInstalledApp(packageName, appName = "") {
         const pkg = String(packageName || "").trim();
         if (!pkg) return;
@@ -2486,106 +2398,202 @@
       }
 
       /**
-       * Формирует HTML бейджа обновления (например, `v1.0.2 → v1.0.3` или `v1.0.2 (#1 → #2)`).
+       * Повторный запуск системного установщика Android для уже скачанного APK
+       * (если пользователь закрыл системный диалог и хочет нажать «Установить» снова).
        */
+      function triggerNativeApkInstall(appId) {
+        const nativeDl = nativeDownloads.get(appId);
+        const url = nativeDl ? nativeDl.url : "";
+        if (url && window.SalimAPKStore && typeof window.SalimAPKStore.installDownloadedApk === "function") {
+          try {
+            const ok = window.SalimAPKStore.installDownloadedApk(String(url));
+            if (ok !== false) {
+              nativeDl.state = "installing";
+              updateCardDownloadUI(appId);
+              return;
+            }
+          } catch (_) {}
+        }
+        if (appId === STORE_NATIVE_KEY) {
+          triggerStoreApkDownload();
+        } else {
+          triggerDownload(appId, 0);
+        }
+      }
+
+      /**
+       * Поиск appId по событию нативной загрузки от Android-моста.
+       */
+      function resolveNativeDownloadTargetId(payload) {
+        if (!payload || typeof payload !== "object") return "";
+        const url = String(payload.url || "").trim();
+        const name = String(payload.appName || payload.name || "").trim();
+        const pkg = String(payload.packageName || "").trim().toLowerCase();
+
+        // 1. По совпадению URL с уже запущенной нативной загрузкой
+        if (url) {
+          for (const [id, entry] of nativeDownloads.entries()) {
+            if (entry.url && entry.url === url) return id;
+          }
+        }
+
+        // 2. Проверка, не витрина ли это SalimAPK
+        const storeMeta = getStoreReleaseMeta();
+        if (
+          (storeMeta && url && storeMeta.url === url) ||
+          pkg === "com.salimapk.store" ||
+          normalizeAppString(name) === "salimapk"
+        ) {
+          return STORE_NATIVE_KEY;
+        }
+
+        // 3. По совпадению URL или packageName или имени с каталогом
+        for (let i = 0; i < apps.length; i++) {
+          const app = apps[i];
+          const latest = (app.versions || [])[0] || {};
+          const appUrl = buildDownloadUrl(app, latest);
+          const appPkg = String(latest.packageName || app.packageName || "").trim().toLowerCase();
+          if (url && appUrl && appUrl === url) return app.id;
+          if (pkg && appPkg && appPkg === pkg) return app.id;
+          if (name && normalizeAppString(app.name) === normalizeAppString(name)) return app.id;
+        }
+
+        return "";
+      }
+
+      /**
+       * Приём нативного статуса скачивания/установки от Android-приложения SalimAPK.
+       * Ожидает объект: { url, appName, packageName, state, progress, loaded, total, speedBps, message }
+       * Возможные state: "downloading" | "downloaded" | "installing" | "installed" | "error" | "cancelled"
+       */
+      function handleNativeDownloadState(rawPayload) {
+        let payload = rawPayload;
+        if (typeof payload === "string") {
+          try { payload = JSON.parse(payload); } catch (_) { return; }
+        }
+        if (!payload || typeof payload !== "object") return;
+
+        const targetId = resolveNativeDownloadTargetId(payload);
+        if (!targetId) return;
+
+        const state = String(payload.state || "").toLowerCase();
+        const progress = Math.max(0, Math.min(100, Math.round(Number(payload.progress) || 0)));
+        const loaded = Number(payload.loaded) || 0;
+        const total = Number(payload.total) || 0;
+        const speedBps = Number(payload.speedBps) || 0;
+        const message = String(payload.message || "").trim();
+
+        if (state === "installed" || state === "cancelled" || state === "error") {
+          nativeDownloads.delete(targetId);
+          if (state === "error") {
+            toast(message || "Ошибка при скачивании или установке");
+          } else if (state === "cancelled") {
+            toast(message || "Загрузка отменена");
+          }
+          if (targetId === STORE_NATIVE_KEY) {
+            renderStorePromotionUI();
+          } else {
+            updateCardDownloadUI(targetId);
+          }
+          if (state === "installed") {
+            refreshInstalledAppsAndControls();
+          }
+          return;
+        }
+
+        const prev = nativeDownloads.get(targetId) || {};
+        nativeDownloads.set(targetId, {
+          ...prev,
+          appId: targetId,
+          url: String(payload.url || prev.url || ""),
+          name: String(payload.appName || payload.name || prev.name || ""),
+          packageName: String(payload.packageName || prev.packageName || ""),
+          state: state || "downloading",
+          progress: state === "installing" || state === "downloaded" ? 100 : progress,
+          loaded,
+          total,
+          speedBps,
+          message,
+          updatedAt: Date.now()
+        });
+
+        if (targetId === STORE_NATIVE_KEY) {
+          renderStorePromotionUI();
+        } else {
+          updateCardDownloadUI(targetId);
+        }
+      }
+
+      window.onSalimDownloadState = handleNativeDownloadState;
+      window.addEventListener("salim-download-state", e => handleNativeDownloadState(e.detail));
+
       function buildInstallBadgeHtml(state) {
         if (state.status !== "update" || !state.badgeText) return "";
         return `<span class="ver-diff-badge">${esc(state.badgeText)}</span>`;
       }
 
-      /**
-       * Формирует HTML кнопок для карточки с учётом режима отображения и состояния установки.
-       */
-      function buildCardInstallButtonsHtml(app, state, mode, dl) {
-        if (mode === "list") {
-          if (dl) {
-            return `
-              <button class="btn primary list-dl-btn" data-action="download">
-                ${dl.pct}% · ${formatSpeed(dl.speedBps)}
-              </button>
-            `;
+      function buildCardInstallButtonsHtml(app, state, mode, dl, nativeDl) {
+        const isLarge = mode === "large";
+        const btnCls = mode === "list" ? "list-dl-btn" : "dl-main";
+
+        // 1. Активное нативное скачивание / установка внутри Android-приложения
+        if (nativeDl) {
+          if (nativeDl.state === "installing") {
+            return `<button class="btn primary ${btnCls}" disabled>Установка...</button>`;
           }
-          if (state.status === "installed" && state.matched) {
-            return `
-              <button class="btn green list-dl-btn" data-action="open" data-package-name="${esc(state.matched.packageName)}">
-                Открыть
-              </button>
-            `;
+          if (nativeDl.state === "downloaded") {
+            return `<button class="btn green ${btnCls}" data-action="install-apk">Установить</button>`;
           }
-          if (state.status === "update" && state.matched) {
-            return `
-              <button class="btn orange list-dl-btn" data-action="download">Обновить</button>
-              <button class="btn list-open-btn" data-action="open" data-package-name="${esc(state.matched.packageName)}">Открыть</button>
-            `;
-          }
-          return `
-            <button class="btn ${state.hasDl ? "primary" : ""} list-dl-btn" data-action="download">
-              ${state.hasDl ? "Скачать" : "Открыть"}
-            </button>
-          `;
+          const pctText = nativeDl.progress > 0
+            ? (isLarge ? `Загрузка ${nativeDl.progress}%` : `${nativeDl.progress}%`)
+            : "Загрузка...";
+          return `<button class="btn primary ${btnCls}" data-action="download">${pctText}</button>`;
         }
 
-        if (mode === "compact") {
-          if (dl) {
-            return `
-              <button class="btn primary dl-main" data-action="download">
-                ${dl.pct}% · ${formatSpeed(dl.speedBps)}
-              </button>
-            `;
-          }
-          if (state.status === "installed" && state.matched) {
-            return `
-              <button class="btn green dl-main" data-action="open" data-package-name="${esc(state.matched.packageName)}">
-                Открыть
-              </button>
-            `;
-          }
-          if (state.status === "update" && state.matched) {
-            return `
-              <button class="btn orange dl-main" data-action="download">Обновить</button>
-              <button class="btn open-sub" data-action="open" data-package-name="${esc(state.matched.packageName)}">Открыть</button>
-            `;
-          }
-          return `
-            <button class="btn ${state.hasDl ? "primary" : ""} dl-main" data-action="download">
-              ${state.hasDl ? "Скачать" : "Открыть"}
-            </button>
-          `;
-        }
-
-        // Режим крупных карточек (viewMode === "large")
+        // 2. Активное браузерное скачивание (XHR)
         if (dl) {
-          return `
-            <button class="btn primary dl-main" data-action="download">
-              ${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}
-            </button>
-          `;
+          const dlText = isLarge
+            ? `${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}`
+            : `${dl.pct}% · ${formatSpeed(dl.speedBps)}`;
+          return `<button class="btn primary ${btnCls}" data-action="download">${dlText}</button>`;
         }
+
+        // 3. Обычные состояния установки
         if (state.status === "installed" && state.matched) {
           return `
-            <button class="btn green dl-main" data-action="open" data-package-name="${esc(state.matched.packageName)}">
+            <button class="btn green ${btnCls}" data-action="open" data-package-name="${esc(state.matched.packageName)}">
               Открыть
             </button>
           `;
         }
         if (state.status === "update" && state.matched) {
+          const openCls = mode === "list" ? "list-open-btn" : "open-sub";
           return `
-            <button class="btn orange dl-main" data-action="download">Обновить</button>
-            <button class="btn open-sub" data-action="open" data-package-name="${esc(state.matched.packageName)}">Открыть</button>
+            <button class="btn orange ${btnCls}" data-action="download">Обновить</button>
+            <button class="btn ${openCls}" data-action="open" data-package-name="${esc(state.matched.packageName)}">Открыть</button>
           `;
         }
         return `
-          <button class="btn ${state.hasDl ? "primary" : ""} dl-main" data-action="download">
+          <button class="btn ${state.hasDl ? "primary" : ""} ${btnCls}" data-action="download">
             ${state.hasDl ? "Скачать" : "Открыть"}
           </button>
         `;
       }
 
-      /**
-       * Формирует HTML кнопок в карточке подробностей (detailSheet).
-       */
-      function buildDetailInstallButtonsHtml(app, state, dl) {
+      function buildDetailInstallButtonsHtml(app, state, dl, nativeDl) {
         const latest = (app.versions || [])[0] || { version: "v1.0" };
+        if (nativeDl) {
+          if (nativeDl.state === "installing") {
+            return `<button class="btn primary block" style="flex:1;" disabled>Установка...</button>`;
+          }
+          if (nativeDl.state === "downloaded") {
+            return `<button class="btn green block" style="flex:1;" data-install-apk="1">Установить APK</button>`;
+          }
+          const pctText = nativeDl.progress > 0
+            ? `Загрузка ${nativeDl.progress}%${nativeDl.speedBps > 0 ? " · " + formatSpeed(nativeDl.speedBps) : ""}`
+            : "Загрузка...";
+          return `<button class="btn primary block" style="flex:1;" data-dl-ver="0">${pctText}</button>`;
+        }
         if (dl) {
           return `
             <button class="btn primary block" style="flex:1;" data-dl-ver="0">
@@ -2613,13 +2621,11 @@
         `;
       }
 
-      /**
-       * Точечно обновляет только кнопки и бейдж на одной карточке каталога.
-       */
       function patchCardInstallControls(card, app) {
         if (!card || !app) return;
         const state = getAppInstallState(app);
         const dl = activeDownloads.get(app.id);
+        const nativeDl = nativeDownloads.get(app.id);
         const badgeSlot = card.querySelector(".app-install-badge-slot");
         const actionsSlot = card.querySelector(".app-install-actions-slot");
 
@@ -2627,18 +2633,15 @@
           badgeSlot.innerHTML = buildInstallBadgeHtml(state);
         }
         if (actionsSlot) {
-          actionsSlot.innerHTML = buildCardInstallButtonsHtml(app, state, viewMode, dl);
+          actionsSlot.innerHTML = buildCardInstallButtonsHtml(app, state, viewMode, dl, nativeDl);
         }
       }
 
-      /**
-       * Точечно обновляет только кнопки и бейдж в открытом окне подробностей
-       * (не сбрасывает открытые вкладки и введённые данные в формах отзывов/багов).
-       */
       function patchDetailInstallControls(app) {
         if (!app || activeDetailId !== app.id || !$("detailSheet").classList.contains("open")) return;
         const state = getAppInstallState(app);
         const dl = activeDownloads.get(app.id);
+        const nativeDl = nativeDownloads.get(app.id);
         const badgeSlot = $("detailBody").querySelector(".detail-install-badge-slot");
         const actionsSlot = $("detailBody").querySelector(".detail-install-actions-slot");
 
@@ -2646,21 +2649,34 @@
           badgeSlot.innerHTML = buildInstallBadgeHtml(state);
         }
         if (actionsSlot) {
-          actionsSlot.innerHTML = buildDetailInstallButtonsHtml(app, state, dl);
+          actionsSlot.innerHTML = buildDetailInstallButtonsHtml(app, state, dl, nativeDl);
         }
       }
 
-      /**
-       * Обновляет список установленных приложений и перерисовывает ТОЛЬКО кнопки и бейджи
-       * на карточках и в открытой карточке подробностей (без location.reload и сброса форм).
-       */
       function refreshInstalledAppsAndControls(event = null) {
         fetchInstalledApps(event);
+
+        // Если приложение уже установилось / обновилось до актуальной версии — снимаем статус нативной загрузки
+        apps.forEach(app => {
+          const nativeDl = nativeDownloads.get(app.id);
+          if (nativeDl) {
+            const st = getAppInstallState(app);
+            if (st.status === "installed") {
+              nativeDownloads.delete(app.id);
+            }
+          }
+        });
 
         const cards = $("grid").querySelectorAll(".card[data-app-id]");
         cards.forEach(card => {
           const app = apps.find(a => a.id === card.dataset.appId);
-          if (app) patchCardInstallControls(card, app);
+          if (app) {
+            patchCardInstallControls(card, app);
+            const progWrap = card.querySelector(".card-dl-prog");
+            if (progWrap && !activeDownloads.has(app.id) && !nativeDownloads.has(app.id)) {
+              progWrap.classList.remove("show");
+            }
+          }
         });
 
         if (activeDetailId && $("detailSheet").classList.contains("open")) {
@@ -2805,7 +2821,6 @@
           }
         } catch (_) {}
 
-        // Пробуем получить реальную установленную версию самой витрины из PackageManager (installedAppsIndex)
         if (installedAppsIndex.length) {
           const selfApp =
             (storeRelease ? matchInstalledApp(storeRelease) : null) ||
@@ -2868,7 +2883,6 @@
         const widget = $("storeWidget");
         const insideApp = isInsideSalimAppEnv();
 
-        /* 1. Баннер установки — только в обычном браузере и если есть APK витрины */
         if (!insideApp && meta) {
           const dismissedVer = localStorage.getItem(BANNER_DISMISSED_KEY) || "";
           const showBanner = dismissedVer !== meta.version;
@@ -2883,7 +2897,6 @@
           banner.classList.remove("show");
         }
 
-        /* 2. Закреплённый виджет «Скачать / Обновить SalimAPK» */
         if (!meta) {
           if (isAdmin() && !insideApp) {
             widget.classList.add("show");
@@ -2906,8 +2919,6 @@
 
         const subText = [meta.versionTag, meta.size].filter(Boolean).join(" · ");
 
-        // Внутри приложения: показываем виджет ТОЛЬКО если на сайте версия строго новее установленной.
-        // Если уже установлена актуальная (или новее) версия — полностью убираем виджет снизу.
         if (insideApp) {
           const installedVer = getInstalledSalimAppVersion();
           const hasNewerForApp =
@@ -2915,15 +2926,29 @@
             compareInstalledWithRemoteVersion(installedVer, meta.version) === -1;
 
           if (!hasNewerForApp) {
+            nativeDownloads.delete(STORE_NATIVE_KEY);
             widget.classList.remove("show");
             widget.innerHTML = "";
             return;
           }
 
+          const storeNativeDl = nativeDownloads.get(STORE_NATIVE_KEY);
           const diffMeta = [
             `${formatVersionBadgeTag(installedVer)} → ${meta.versionTag}`,
             meta.size
           ].filter(Boolean).join(" · ");
+
+          let storeBtnHtml = `<button type="button" class="btn primary xs" data-store-action="download">Обновить до ${esc(meta.versionTag)}</button>`;
+          if (storeNativeDl) {
+            if (storeNativeDl.state === "installing") {
+              storeBtnHtml = `<button type="button" class="btn primary xs" disabled>Установка...</button>`;
+            } else if (storeNativeDl.state === "downloaded") {
+              storeBtnHtml = `<button type="button" class="btn green xs" data-store-action="install">Установить</button>`;
+            } else {
+              const p = storeNativeDl.progress > 0 ? `Загрузка ${storeNativeDl.progress}%` : "Загрузка...";
+              storeBtnHtml = `<button type="button" class="btn primary xs" disabled>${p}</button>`;
+            }
+          }
 
           widget.classList.add("show");
           widget.innerHTML = `
@@ -2933,13 +2958,12 @@
               <div class="sw-meta">${esc(diffMeta)}</div>
             </div>
             <div class="sw-actions">
-              <button type="button" class="btn primary xs" data-store-action="download">Обновить до ${esc(meta.versionTag)}</button>
+              ${storeBtnHtml}
             </div>
           `;
           return;
         }
 
-        // В обычном браузере: предлагаем скачать и установить SalimAPK
         widget.classList.add("show");
         widget.innerHTML = `
           <div class="sw-logo">SA</div>
@@ -2969,7 +2993,20 @@
         if (isInsideSalimAppEnv()) {
           const handled = callAndroidBridge("onDownloadStarted", "SalimAPK", String(meta.version), String(meta.url));
           if (handled === true) {
-            toast(`Обновление SalimAPK ${meta.versionTag} передано в загрузчик`);
+            nativeDownloads.set(STORE_NATIVE_KEY, {
+              appId: STORE_NATIVE_KEY,
+              url: meta.url,
+              name: "SalimAPK",
+              packageName: "com.salimapk.store",
+              state: "downloading",
+              progress: 0,
+              loaded: 0,
+              total: 0,
+              speedBps: 0,
+              updatedAt: Date.now()
+            });
+            renderStorePromotionUI();
+            toast(`Загрузка SalimAPK ${meta.versionTag}...`);
             return;
           }
         }
@@ -3459,7 +3496,6 @@
           if (activeDetailId && $("detailSheet").classList.contains("open")) {
             renderDetail();
           }
-          // Обновление списка установленных приложений и кнопок/бейджей сразу после асинхронной загрузки каталога
           refreshInstalledAppsAndControls();
         } catch (err) {
           $("catalogSub").textContent = apps.length
@@ -3785,6 +3821,7 @@
 
       function updateCardDownloadUI(appId) {
         const dl = activeDownloads.get(appId);
+        const nativeDl = nativeDownloads.get(appId);
         const app = apps.find(a => a.id === appId);
         const card = document.querySelector(`.card[data-app-id="${CSS.escape(appId)}"]`);
 
@@ -3800,6 +3837,23 @@
               : formatBytes(dl.loaded);
             progWrap.querySelector(".cdl-eta").textContent = `${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}`;
             progWrap.querySelector(".prog-fill").style.width = `${dl.pct}%`;
+          } else if (nativeDl && progWrap) {
+            progWrap.classList.add("show");
+            const leftText = nativeDl.state === "installing"
+              ? "Открываем установщик..."
+              : (nativeDl.state === "downloaded"
+                ? "Готово к установке"
+                : (nativeDl.total > 0
+                  ? `${formatBytes(nativeDl.loaded)} / ${formatBytes(nativeDl.total)}`
+                  : (nativeDl.message || "Скачивание APK...")));
+            const rightText = nativeDl.state === "installing"
+              ? "Установка"
+              : (nativeDl.state === "downloaded"
+                ? "100%"
+                : `${nativeDl.progress}%${nativeDl.speedBps > 0 ? " · " + formatSpeed(nativeDl.speedBps) : ""}`);
+            progWrap.querySelector(".cdl-bytes").textContent = leftText;
+            progWrap.querySelector(".cdl-eta").textContent = rightText;
+            progWrap.querySelector(".prog-fill").style.width = `${nativeDl.progress}%`;
           } else if (progWrap) {
             progWrap.classList.remove("show");
           }
@@ -3821,7 +3875,6 @@
         }
       }
 
-      /* Переключение режима формы: Обычное приложение | Сама витрина SalimAPK */
       function applyPublishMode(mode, prefillStore = false) {
         publishMode = mode === "store" ? "store" : "app";
         const isStore = publishMode === "store";
@@ -4160,9 +4213,6 @@
         }
       }
 
-      /**
-       * Удаление приложения с подтверждением в два клика (без нативного confirm).
-       */
       async function deleteCurrentApp() {
         const id = $("editId").value;
         const btn = $("btnDeleteApp");
@@ -4217,6 +4267,12 @@
           return;
         }
 
+        const existingNative = nativeDownloads.get(appId);
+        if (existingNative && existingNative.state === "downloading") {
+          toast(`Идёт загрузка ${app.name}${existingNative.progress > 0 ? ` (${existingNative.progress}%)` : "..."}`);
+          return;
+        }
+
         const version = ver.version || "v1.0";
         const fileName = ver.fileName || `${app.name}-${version}.apk`;
 
@@ -4228,7 +4284,7 @@
             const nextCount = await r.json();
             if (typeof nextCount === "number") {
               app.downloads = nextCount;
-              if (!isEditorLocked() && activeDownloads.size === 0) {
+              if (!isEditorLocked() && activeDownloads.size === 0 && nativeDownloads.size === 0) {
                 renderGrid();
                 if (activeDetailId === app.id && $("detailSheet").classList.contains("open")) renderDetail();
               }
@@ -4238,7 +4294,21 @@
 
         const handledNatively = callAndroidBridge("onDownloadStarted", String(app.name || ""), String(version), String(dlHref));
         if (handledNatively === true) {
-          toast(`Передано в загрузчик: ${app.name} ${version}`);
+          nativeDownloads.set(appId, {
+            appId,
+            url: dlHref,
+            name: app.name,
+            packageName: ver.packageName || app.packageName || "",
+            state: "downloading",
+            progress: 0,
+            loaded: 0,
+            total: 0,
+            speedBps: 0,
+            message: "Загрузка APK...",
+            updatedAt: Date.now()
+          });
+          updateCardDownloadUI(appId);
+          toast(`Загрузка ${app.name} ${version}...`);
           return;
         }
 
@@ -4350,7 +4420,6 @@
         $("viewer").classList.add("open");
         document.body.classList.add("viewer-open");
 
-        // Добавляем запись в историю, чтобы системная кнопка «Назад» на телефоне закрывала просмотр
         if (!viewerHistoryPushed) {
           try {
             history.pushState({ ...(history.state || {}), salimModal: "viewer" }, "", location.href);
@@ -4409,20 +4478,44 @@
         return "green";
       }
 
-      function renderProgressBarHtml(dl) {
+      function renderProgressBarHtml(dl, nativeDl) {
+        const active = dl || nativeDl;
+        let left = "";
+        let right = "";
+        let pct = 0;
+
+        if (dl) {
+          left = dl.total > 0 ? `${formatBytes(dl.loaded)} / ${formatBytes(dl.total)}` : formatBytes(dl.loaded);
+          right = `${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}`;
+          pct = dl.pct;
+        } else if (nativeDl) {
+          left = nativeDl.state === "installing"
+            ? "Открываем установщик..."
+            : (nativeDl.state === "downloaded"
+              ? "Готово к установке"
+              : (nativeDl.total > 0
+                ? `${formatBytes(nativeDl.loaded)} / ${formatBytes(nativeDl.total)}`
+                : (nativeDl.message || "Скачивание APK...")));
+          right = nativeDl.state === "installing"
+            ? "Установка"
+            : (nativeDl.state === "downloaded"
+              ? "100%"
+              : `${nativeDl.progress}%${nativeDl.speedBps > 0 ? " · " + formatSpeed(nativeDl.speedBps) : ""}`);
+          pct = nativeDl.progress || 0;
+        }
+
         return `
-          <div class="card-dl-prog ${dl ? "show" : ""}">
+          <div class="card-dl-prog ${active ? "show" : ""}">
             <div class="card-dl-meta">
-              <span class="cdl-bytes">${dl ? (dl.total > 0 ? `${formatBytes(dl.loaded)} / ${formatBytes(dl.total)}` : formatBytes(dl.loaded)) : ""}</span>
-              <span class="cdl-eta">${dl ? `${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}` : ""}</span>
+              <span class="cdl-bytes">${esc(left)}</span>
+              <span class="cdl-eta">${esc(right)}</span>
             </div>
-            <div class="prog-track"><div class="prog-fill" style="width:${dl ? dl.pct : 0}%"></div></div>
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
           </div>
         `;
       }
 
       function renderGrid() {
-        // Всегда актуализируем список установленных приложений при перерисовке каталога
         fetchInstalledApps();
 
         const q = $("search").value.trim().toLowerCase();
@@ -4469,9 +4562,10 @@
             ? `<img class="app-icon" src="${esc(iconSrc)}" alt="" loading="lazy" />`
             : `<div class="app-icon">${initial}</div>`;
           const dl = activeDownloads.get(a.id);
+          const nativeDl = nativeDownloads.get(a.id);
           const installState = getAppInstallState(a);
           const badgeHtml = buildInstallBadgeHtml(installState);
-          const buttonsHtml = buildCardInstallButtonsHtml(a, installState, viewMode, dl);
+          const buttonsHtml = buildCardInstallButtonsHtml(a, installState, viewMode, dl, nativeDl);
           const delay = Math.min(idx * 30, 180);
 
           if (viewMode === "list") {
@@ -4498,7 +4592,7 @@
                     </div>
                   </div>
                 </div>
-                ${renderProgressBarHtml(dl)}
+                ${renderProgressBarHtml(dl, nativeDl)}
               </article>
             `;
           }
@@ -4519,7 +4613,7 @@
                   ${latest.size ? `<span>${esc(latest.size)}</span>` : ""}
                 </div>
                 <div class="app-install-badge-slot compact-badge-slot">${badgeHtml}</div>
-                ${renderProgressBarHtml(dl)}
+                ${renderProgressBarHtml(dl, nativeDl)}
                 <div class="compact-actions">
                   <span class="app-install-actions-slot compact-install-slot">${buttonsHtml}</span>
                   ${isAdmin() ? `<button class="btn xs" data-action="edit">Изм.</button>` : ""}
@@ -4563,7 +4657,7 @@
               </div>
 
               <div class="app-install-badge-slot">${badgeHtml}</div>
-              ${renderProgressBarHtml(dl)}
+              ${renderProgressBarHtml(dl, nativeDl)}
 
               <div class="card-actions">
                 <span class="app-install-actions-slot large-install-slot">${buttonsHtml}</span>
@@ -4622,9 +4716,10 @@
         const s1 = safeHttpsUrl(app.shot1);
         const s2 = safeHttpsUrl(app.shot2);
         const dl = activeDownloads.get(app.id);
+        const nativeDl = nativeDownloads.get(app.id);
         const installState = getAppInstallState(app);
         const badgeHtml = buildInstallBadgeHtml(installState);
-        const detailBtnsHtml = buildDetailInstallButtonsHtml(app, installState, dl);
+        const detailBtnsHtml = buildDetailInstallButtonsHtml(app, installState, dl, nativeDl);
 
         let tabContent = "";
 
@@ -4862,10 +4957,10 @@
         if (btn) {
           const action = btn.dataset.storeAction;
           if (action === "download") triggerStoreApkDownload();
+          else if (action === "install") triggerNativeApkInstall(STORE_NATIVE_KEY);
           else if (action === "edit" && isAdmin()) openEditor("", "store");
           return;
         }
-        // 5 тапов по логотипу SA или названию SalimAPK в нижнем виджете открывают вход администратора
         if (e.target.closest(".sw-logo, .sw-info")) {
           handleSecretAdminTap(true);
         }
@@ -4926,7 +5021,6 @@
         activeFilter = btn.dataset.filter;
         $("filterChips").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
         renderGrid();
-        // 5 быстрых нажатий на кнопку «Все» открывают вход администратора
         if (btn.dataset.filter === "all") {
           handleSecretAdminTap(false);
         }
@@ -4948,6 +5042,8 @@
         } else if (action === "open") {
           const pkg = target.dataset.packageName || "";
           if (pkg) openInstalledApp(pkg, app.name);
+        } else if (action === "install-apk") {
+          triggerNativeApkInstall(appId);
         } else if (action === "download") {
           const latest = (app.versions || [])[0] || {};
           if (safeHttpsUrl(latest.url)) triggerDownload(appId, 0);
@@ -4975,6 +5071,11 @@
         const openBtn = e.target.closest("[data-open-pkg]");
         if (openBtn) {
           openInstalledApp(openBtn.dataset.openPkg, app.name);
+          return;
+        }
+
+        if (e.target.closest("[data-install-apk]")) {
+          triggerNativeApkInstall(app.id);
           return;
         }
 
@@ -5238,7 +5339,6 @@
         }, { passive: true });
       })();
 
-      // Навигация с клавиатуры в просмотре скриншотов
       document.addEventListener("keydown", e => {
         if (!$("viewer").classList.contains("open")) return;
         if (e.key === "Escape" || e.key === "Backspace") {
@@ -5253,7 +5353,6 @@
         }
       });
 
-      // Поддержка системной кнопки «Назад» (Android / браузер) для скриншотов и карточки приложения
       window.addEventListener("popstate", () => {
         if ($("viewer").classList.contains("open")) {
           closeLightbox(true);
@@ -5264,7 +5363,6 @@
         }
       });
 
-      /* Подписки на изменение списка установленных приложений без перезагрузки и сброса форм */
       window.addEventListener("salim-installed-apps-changed", e => {
         refreshInstalledAppsAndControls(e);
       });
@@ -5288,7 +5386,6 @@
       initTheme();
       syncViewSwitchUI();
 
-      // Скрытие хедера в приложении
       if (isInsideSalimAppEnv()) {
         document.documentElement.classList.add("salim-in-app");
         const header = document.querySelector("header");
