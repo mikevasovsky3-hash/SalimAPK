@@ -1930,6 +1930,29 @@
       }
 
       /**
+       * Строит универсальный фонетический ключ:
+       * транслитерация кириллицы → латиницы, q→k, w→v, kh→h, gh→g,
+       * удаление всего кроме букв/цифр, удаление гласных a/e/i/o/u/y
+       * и схлопывание повторяющихся подряд согласных.
+       */
+      function buildPhoneticKey(str) {
+        const raw = String(str || "").trim();
+        if (!raw) return "";
+        const latin = transliterateToLatin(
+          raw.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+        )
+          .toLowerCase()
+          .replace(/kh/g, "h")
+          .replace(/gh/g, "g")
+          .replace(/q/g, "k")
+          .replace(/w/g, "v")
+          .replace(/[^a-z0-9]+/g, "")
+          .replace(/[aeiouy]+/g, "")
+          .replace(/([a-z])\1+/g, "$1");
+        return latin;
+      }
+
+      /**
        * Разбивает текст на нормализованные слова (для строгого поиска цельных слов/фраз в описании).
        */
       function tokenizeForDescription(str, useTranslit) {
@@ -1963,6 +1986,31 @@
               if (joined.length >= 5) {
                 phrases.add(joined);
               }
+            }
+          }
+        }
+        return phrases;
+      }
+
+      /**
+       * Собирает множество фонетических ключей (длиной >= 5) для цельных слов
+       * и непрерывных фраз (1..8 слов) из текста описания карточки.
+       */
+      function buildDescriptionPhoneticPhraseSet(description) {
+        const phrases = new Set();
+        const text = String(description || "").trim();
+        if (!text) return phrases;
+
+        const MAX_WORDS_PER_PHRASE = 8;
+        const tokens = tokenizeForDescription(text, false);
+        for (let i = 0; i < tokens.length; i++) {
+          let chunk = "";
+          const end = Math.min(tokens.length, i + MAX_WORDS_PER_PHRASE);
+          for (let j = i; j < end; j++) {
+            chunk = chunk ? `${chunk} ${tokens[j]}` : tokens[j];
+            const pk = buildPhoneticKey(chunk);
+            if (pk.length >= 5) {
+              phrases.add(pk);
             }
           }
         }
@@ -2027,24 +2075,29 @@
       }
 
       /**
-       * Универсальное сравнение версий карточки и установленного приложения:
-       * 1) если у обоих заданы versionCode > 0 — сравниваем по versionCode;
-       * 2) иначе очищаем строки версий и сравниваем по числовым сегментам.
+       * Сравнение установленной версии и версии на сайте через мост SalimAPKStore.compareVersions
+       * с локальным фолбэком по очищенным версиям.
+       * Возвращает: -1 (установлена более старая), 0 (равны), 1 (установлена новее).
        */
-      function compareAppVersions(siteVersionName, siteVersionCode, installedVersionName, installedVersionCode) {
-        const sCode = parsePositiveVersionCode(siteVersionCode);
-        const iCode = parsePositiveVersionCode(installedVersionCode);
-        if (sCode > 0 && iCode > 0) {
-          if (sCode > iCode) return 1;
-          if (sCode < iCode) return -1;
-          return 0;
+      function compareInstalledWithRemoteVersion(installedVersion, remoteVersion) {
+        const instStr = String(installedVersion || "").trim();
+        const remStr = String(remoteVersion || "").trim();
+
+        if (window.SalimAPKStore && typeof window.SalimAPKStore.compareVersions === "function") {
+          try {
+            const bridgeRes = Number(window.SalimAPKStore.compareVersions(instStr, remStr));
+            if (Number.isFinite(bridgeRes)) {
+              return bridgeRes < 0 ? -1 : bridgeRes > 0 ? 1 : 0;
+            }
+          } catch (_) {}
         }
-        return compareVersions(siteVersionName, installedVersionName);
+
+        return compareVersions(instStr, remStr);
       }
 
       /**
        * Индексирует массив установленных приложений из window.SalimAPKStore.getInstalledApps()
-       * для быстрого многоступенчатого сопоставления.
+       * для быстрого многоступенчатого и фонетического сопоставления.
        */
       function indexInstalledApps(raw) {
         if (!raw) return [];
@@ -2068,6 +2121,7 @@
               ? item.aliases.map(a => String(a || "").trim()).filter(Boolean)
               : [];
             const versionName = String(item.versionName || "").trim();
+            const cleanVersionName = String(item.cleanVersionName || "").trim();
             const versionCode = parsePositiveVersionCode(item.versionCode);
 
             // Кандидаты для Уровня 2: name, englishName, каждый элемент aliases и их транслитерации
@@ -2084,6 +2138,41 @@
               });
             });
 
+            // Фонетические ключи из моста (phoneticKey / phoneticKeys) и вычисленные локально
+            const rawPhoneticKeys = [];
+            if (typeof item.phoneticKey === "string" && item.phoneticKey.trim()) {
+              rawPhoneticKeys.push(item.phoneticKey.trim());
+            }
+            if (Array.isArray(item.phoneticKeys)) {
+              item.phoneticKeys.forEach(pk => {
+                if (typeof pk === "string" && pk.trim()) rawPhoneticKeys.push(pk.trim());
+              });
+            }
+
+            const phoneticNameKeys = new Set();
+            const phoneticDescKeys = new Set();
+
+            const addPhoneticCandidate = (rawKey, forDesc = false) => {
+              const lower = String(rawKey || "").trim().toLowerCase();
+              const normalized = buildPhoneticKey(rawKey);
+              [lower, normalized].forEach(k => {
+                if (!k) return;
+                if (k.length >= 4) phoneticNameKeys.add(k);
+                if (forDesc && k.length >= 5) phoneticDescKeys.add(k);
+              });
+            };
+
+            rawPhoneticKeys.forEach(pk => addPhoneticCandidate(pk, true));
+            [name, englishName].forEach(label => {
+              const pk = buildPhoneticKey(label);
+              if (pk.length >= 4) phoneticNameKeys.add(pk);
+              if (pk.length >= 5) phoneticDescKeys.add(pk);
+            });
+            aliases.forEach(label => {
+              const pk = buildPhoneticKey(label);
+              if (pk.length >= 4) phoneticNameKeys.add(pk);
+            });
+
             return {
               packageName,
               packageKey: packageName.toLowerCase(),
@@ -2091,9 +2180,12 @@
               englishName,
               aliases,
               versionName,
+              cleanVersionName,
               versionCode,
               nameKeys,
-              descKeys
+              descKeys,
+              phoneticNameKeys,
+              phoneticDescKeys
             };
           });
       }
@@ -2132,10 +2224,10 @@
       /**
        * Многоступенчатое сопоставление карточки со списком установленных приложений:
        * - Уровень 1 (точный): совпадение по packageName (без учёта регистра), если указан у карточки.
-       * - Уровень 2 (по именам): точное совпадение нормализованного заголовка карточки с name,
-       *   englishName, aliases и их транслитерированными формами.
-       * - Уровень 3 (по описанию): если у карточки не задан packageName, ищем вхождение
-       *   нормализованного name или englishName (>= 5 символов) как цельного слова/фразы
+       * - Уровень 2 (по именам + фонетический): точное совпадение нормализованного заголовка карточки
+       *   с name, englishName, aliases и их транслитерированными формами; затем фонетический ключ (длина >= 4).
+       * - Уровень 3 (по описанию + фонетический): если у карточки не задан packageName, ищем вхождение
+       *   нормализованного name/englishName или фонетического ключа (>= 5 символов) как цельного слова/фразы
        *   в описании карточки; при нескольких совпадениях выбираем самое длинное.
        */
       function matchInstalledApp(app) {
@@ -2157,7 +2249,7 @@
           }
         }
 
-        // Уровень 2: точное совпадение нормализованного заголовка с кандидатами имён
+        // Уровень 2а: точное совпадение нормализованного заголовка с кандидатами имён
         const titleForms = buildNormalizedForms(app.name || "");
         if (titleForms.size > 0) {
           for (let i = 0; i < installedAppsIndex.length; i++) {
@@ -2170,8 +2262,20 @@
           }
         }
 
+        // Уровень 2б: фонетическое совпадение заголовка карточки (длина ключа >= 4)
+        const titlePhonetic = buildPhoneticKey(app.name || "");
+        if (titlePhonetic.length >= 4) {
+          for (let i = 0; i < installedAppsIndex.length; i++) {
+            const inst = installedAppsIndex[i];
+            if (inst.phoneticNameKeys.has(titlePhonetic)) {
+              return inst;
+            }
+          }
+        }
+
         // Уровень 3: резервный поиск по описанию для карточек без packageName
         if (!cardPkgKey && app.description) {
+          // Уровень 3а: точное вхождение нормализованного имени (>= 5 символов) как цельного слова/фразы
           const descPhrases = buildDescriptionPhraseSet(app.description);
           if (descPhrases.size > 0) {
             let bestMatch = null;
@@ -2181,6 +2285,27 @@
               let currentMax = 0;
               inst.descKeys.forEach(key => {
                 if (key.length >= 5 && key.length > currentMax && descPhrases.has(key)) {
+                  currentMax = key.length;
+                }
+              });
+              if (currentMax > bestLen) {
+                bestLen = currentMax;
+                bestMatch = inst;
+              }
+            }
+            if (bestMatch) return bestMatch;
+          }
+
+          // Уровень 3б: фонетическое вхождение (>= 5 символов) как цельного слова/фразы в описании
+          const descPhoneticPhrases = buildDescriptionPhoneticPhraseSet(app.description);
+          if (descPhoneticPhrases.size > 0) {
+            let bestMatch = null;
+            let bestLen = 0;
+            for (let i = 0; i < installedAppsIndex.length; i++) {
+              const inst = installedAppsIndex[i];
+              let currentMax = 0;
+              inst.phoneticDescKeys.forEach(key => {
+                if (key.length >= 5 && key.length > currentMax && descPhoneticPhrases.has(key)) {
                   currentMax = key.length;
                 }
               });
@@ -2203,6 +2328,7 @@
         const latest = (app && app.versions && app.versions[0]) || {};
         const hasDl = !!safeHttpsUrl(latest.url);
         const siteVerRaw = latest.version || "v1.0";
+        const siteTag = formatVersionBadgeTag(siteVerRaw);
 
         // В обычном браузере всегда остаётся стандартное поведение («Скачать»)
         if (!isInsideSalimAppEnv()) {
@@ -2211,7 +2337,8 @@
             hasDl,
             matched: null,
             installedTag: "",
-            siteTag: formatVersionBadgeTag(siteVerRaw)
+            siteTag,
+            badgeText: ""
           };
         }
 
@@ -2222,27 +2349,71 @@
             hasDl,
             matched: null,
             installedTag: "",
-            siteTag: formatVersionBadgeTag(siteVerRaw)
+            siteTag,
+            badgeText: ""
           };
         }
 
+        const installedVerForCmp = matched.cleanVersionName || matched.versionName || "";
+        const installedTag = formatVersionBadgeTag(
+          installedVerForCmp || (matched.versionCode > 0 ? String(matched.versionCode) : "")
+        );
         const siteVerCode = parsePositiveVersionCode(
           latest.versionCode ?? latest.version_code ?? app.versionCode ?? app.version_code
         );
-        const cmp = compareAppVersions(siteVerRaw, siteVerCode, matched.versionName, matched.versionCode);
+        const installedVerCode = matched.versionCode;
 
-        const installedTag = formatVersionBadgeTag(
-          matched.versionName || (matched.versionCode > 0 ? String(matched.versionCode) : "")
+        const hasComparableVerStrings = Boolean(
+          cleanVersionString(installedVerForCmp) && cleanVersionString(siteVerRaw)
         );
-        const siteTag = formatVersionBadgeTag(siteVerRaw);
+        const verCmp = hasComparableVerStrings
+          ? compareInstalledWithRemoteVersion(installedVerForCmp, siteVerRaw)
+          : 0;
 
-        if (cmp > 0) {
+        // Строго: если версия на сайте новее (compareVersions === -1) → «Обновить» + «Открыть»
+        if (hasComparableVerStrings && verCmp === -1) {
           return {
             status: "update",
             hasDl,
             matched,
             installedTag,
-            siteTag
+            siteTag,
+            badgeText: `${installedTag} → ${siteTag}`
+          };
+        }
+
+        // Строго: если установленная версия новее (compareVersions === 1) → всегда «Открыть»
+        if (hasComparableVerStrings && verCmp === 1) {
+          return {
+            status: "installed",
+            hasDl,
+            matched,
+            installedTag,
+            siteTag,
+            badgeText: ""
+          };
+        }
+
+        // Если строковые версии равны (verCmp === 0) или не заданы:
+        // обновляем по versionCode ТОЛЬКО если оба > 0, remote.versionCode > installed.versionCode
+        // и это реальный номер сборки (а не синтетический deriveVersionCode из формы сайта).
+        const isSyntheticSiteCode = siteVerCode === deriveVersionCode(siteVerRaw);
+        const hasRealNewerBuild =
+          siteVerCode > 0 &&
+          installedVerCode > 0 &&
+          siteVerCode > installedVerCode &&
+          (!hasComparableVerStrings || !isSyntheticSiteCode);
+
+        if (hasRealNewerBuild) {
+          return {
+            status: "update",
+            hasDl,
+            matched,
+            installedTag,
+            siteTag,
+            badgeText: hasComparableVerStrings
+              ? `${siteTag} (#${installedVerCode} → #${siteVerCode})`
+              : `#${installedVerCode} → #${siteVerCode}`
           };
         }
 
@@ -2251,7 +2422,8 @@
           hasDl,
           matched,
           installedTag,
-          siteTag
+          siteTag,
+          badgeText: ""
         };
       }
 
@@ -2273,11 +2445,11 @@
       }
 
       /**
-       * Формирует HTML бейджа `vУстановленная → vНовая` (при наличии обновления).
+       * Формирует HTML бейджа обновления (например, `v1.0.2 → v1.0.3` или `v1.0.2 (#1 → #2)`).
        */
       function buildInstallBadgeHtml(state) {
-        if (state.status !== "update") return "";
-        return `<span class="ver-diff-badge">${esc(state.installedTag)} → ${esc(state.siteTag)}</span>`;
+        if (state.status !== "update" || !state.badgeText) return "";
+        return `<span class="ver-diff-badge">${esc(state.badgeText)}</span>`;
       }
 
       /**
@@ -4131,13 +4303,6 @@
               .map((_, i) => `<button type="button" class="viewer-dot ${i === viewerIdx ? "active" : ""}" data-viewer-dot="${i}" aria-label="Скриншот ${i + 1}"></button>`)
               .join("")
           : "";
-      }
-
-      function updateLightbox() {
-        $("viewerImg").src = viewerImages[viewerIdx];
-        const multi = viewerImages.length > 1;
-        $("viewerPrev").style.display = multi ? "inline-flex" : "none";
-        $("viewerNext").style.display = multi ? "inline-flex" : "none";
       }
 
       function statusPillClass(st) {
