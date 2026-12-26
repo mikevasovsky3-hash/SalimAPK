@@ -1,6 +1,31 @@
 <!doctype html>
 <html lang="ru">
 <head>
+    <script>
+    const isInSalimApp = () => Boolean(window.SalimAPKStore) || document.documentElement.classList.contains('salim-in-app') || /SalimAPKApp\//i.test(navigator.userAgent);
+    if (isInSalimApp()) {
+      document.documentElement.classList.add('salim-in-app');
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      if (window.SalimAPKStore && typeof window.SalimAPKStore.setTheme === 'function') {
+        window.SalimAPKStore.setTheme(theme);
+      }
+    }
+
+    if (isInSalimApp() && window.SalimAPKStore && typeof window.SalimAPKStore.getTheme === 'function') {
+      const theme = window.SalimAPKStore.getTheme();
+      if (theme) applyTheme(theme);
+    }
+
+    window.onSalimThemeChange = (theme) => applyTheme(theme);
+    window.addEventListener('salim-theme-change', (e) => applyTheme(e.detail?.theme));
+    if (window.__salimAppTheme) applyTheme(window.__salimAppTheme);
+  </script>
+  <style>
+    html.salim-in-app header { display: none; }
+  </style>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#07080b" />
@@ -1225,6 +1250,13 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
+  <script>
+    const isInSalimApp = () => Boolean(window.SalimAPKStore) || document.documentElement.classList.contains('salim-in-app') || /SalimAPKApp\//i.test(navigator.userAgent);
+    if (isInSalimApp()) document.documentElement.classList.add('salim-in-app');
+  </script>
+  <style>
+    html.salim-in-app header { display: none !important; }
+  </style>
 </head>
 <body>
   <header>
@@ -1676,26 +1708,15 @@
         return clean ? `v${clean}` : "";
       }
 
-function compareVersions(a, b) {
-        const parse = v => {
-          const s = String(v || "").trim().replace(/^v/i, "");
-          const [base, ...rest] = s.split(/[-_\s]+/);
-          const nums = (base.match(/\d+/g) || []).map(n => parseInt(n, 10) || 0);
-          const buildMatch = rest.join("-").match(/\d+/);
-          return { nums, build: buildMatch ? (parseInt(buildMatch[0], 10) || 0) : null };
-        };
-        const va = parse(a);
-        const vb = parse(b);
-        const len = Math.max(va.nums.length, vb.nums.length);
+      function compareVersions(a, b) {
+        const pa = String(a || "").replace(/^v/i, "").match(/\d+/g) || [];
+        const pb = String(b || "").replace(/^v/i, "").match(/\d+/g) || [];
+        const len = Math.max(pa.length, pb.length);
         for (let i = 0; i < len; i++) {
-          const na = va.nums[i] || 0;
-          const nb = vb.nums[i] || 0;
+          const na = parseInt(pa[i] || "0", 10) || 0;
+          const nb = parseInt(pb[i] || "0", 10) || 0;
           if (na > nb) return 1;
           if (na < nb) return -1;
-        }
-        if (va.build !== null && vb.build !== null) {
-          if (va.build > vb.build) return 1;
-          if (va.build < vb.build) return -1;
         }
         return 0;
       }
@@ -1800,19 +1821,20 @@ function compareVersions(a, b) {
           return;
         }
 
-const installedVer = getInstalledSalimAppVersion();
+        const installedVer = getInstalledSalimAppVersion();
         const hasNewerForApp = isInsideSalimApp && installedVer && compareVersions(meta.version, installedVer) > 0;
-
-        if (isInsideSalimApp && !hasNewerForApp) {
-          widget.classList.remove("show");
-          widget.innerHTML = "";
-          return;
-        }
-
         const subText = [meta.versionTag, meta.size].filter(Boolean).join(" · ");
-        const mainControlHtml = isInsideSalimApp
-          ? `<button type="button" class="btn primary xs" data-store-action="download">Обновить до ${esc(meta.versionTag)}</button>`
-          : `<button type="button" class="btn primary xs" data-store-action="download">Скачать SalimAPK</button>`;
+
+        let mainControlHtml = "";
+        if (isInsideSalimApp) {
+          if (hasNewerForApp) {
+            mainControlHtml = `<button type="button" class="btn primary xs" data-store-action="download">Обновить до ${esc(meta.versionTag)}</button>`;
+          } else {
+            mainControlHtml = `<span class="sw-status-pill">Установлено</span>`;
+          }
+        } else {
+          mainControlHtml = `<button type="button" class="btn primary xs" data-store-action="download">Скачать SalimAPK</button>`;
+        }
 
         widget.classList.add("show");
         widget.innerHTML = `
@@ -3891,6 +3913,12 @@ const installedVer = getInstalledSalimAppVersion();
 
       initTheme();
       syncViewSwitchUI();
+      
+      // Скрытие хедера в приложении
+      if (isInSalimApp()) {
+        const header = document.querySelector('header');
+        if (header) header.style.display = 'none';
+      }
       syncAdminUI();
       renderStorePromotionUI();
       loadCatalog(false, true).then(checkHash);
