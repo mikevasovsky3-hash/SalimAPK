@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#07080b" />
+  <meta name="salim-version" content="" />
   <title>Salim APK</title>
   <style>
     :root {
@@ -60,7 +61,7 @@
         radial-gradient(760px 420px at 92% 0%, var(--bg-grad-2), transparent 58%),
         var(--bg);
       color: var(--text);
-      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      padding-bottom: calc(108px + env(safe-area-inset-bottom));
       overflow-x: hidden;
       -webkit-user-select: none;
       user-select: none;
@@ -192,6 +193,139 @@
       line-height: 1.5;
     }
     .config-alert.show { display: block; }
+
+    /* Баннер установки приложения в обычном браузере */
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.18), rgba(48, 209, 88, 0.12));
+      box-shadow: var(--shadow), inset 0 0 0 0.5px rgba(90, 200, 250, 0.35);
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+      animation: riseIn 0.32s var(--spring) both;
+    }
+    .install-banner.show { display: flex; }
+    .ib-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .ib-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(10, 132, 255, 0.35);
+    }
+    .ib-text { min-width: 0; }
+    .ib-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .ib-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .ib-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .ib-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+    }
+    .ib-close:hover { color: var(--text); }
+
+    /* Закреплённый боковой виджет «Скачать SalimAPK» */
+    .store-widget {
+      position: fixed;
+      left: 14px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      z-index: 40;
+      max-width: calc(100vw - 28px);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 18px;
+      background: var(--elev);
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 0 0 0.5px var(--sep);
+      animation: riseIn 0.28s var(--spring) both;
+    }
+    .store-widget.show { display: flex; }
+    .sw-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(10, 132, 255, 0.35);
+    }
+    .sw-info {
+      min-width: 0;
+      line-height: 1.2;
+    }
+    .sw-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .sw-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .sw-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .sw-status-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(48, 209, 88, 0.16);
+      color: var(--green);
+      white-space: nowrap;
+    }
 
     .toolbar {
       display: grid;
@@ -641,6 +775,48 @@
     }
     .sheet-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
 
+    /* Переключатель типа публикации в форме */
+    .pub-type-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 13px;
+      background: var(--card-2);
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+    }
+    .pub-type-tab {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s var(--spring);
+    }
+    .pub-type-tab.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+    .store-mode-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(10, 132, 255, 0.12);
+      border: 0.5px solid rgba(90, 200, 250, 0.35);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .store-mode-banner.show { display: block; }
+    .hidden-field { display: none !important; }
+
     .group {
       background: var(--card-2);
       border-radius: 16px;
@@ -1077,6 +1253,21 @@
       <b>Остался 1 шаг:</b> откройте <code>index.html</code> и вставьте ваши <code>SUPABASE_URL</code> и <code>SUPABASE_ANON_KEY</code> из <i>Supabase → Project Settings → API</i>. После этого загрузка APK с телефона и все отзывы заработают на общем сайте для всех.
     </div>
 
+    <!-- Баннер установки SalimAPK для посетителей из обычного браузера -->
+    <div class="install-banner" id="installBanner" role="region" aria-label="Установить приложение SalimAPK">
+      <div class="ib-left">
+        <div class="ib-logo">SA</div>
+        <div class="ib-text">
+          <div class="ib-title">Установите приложение SalimAPK — удобнее и быстрее</div>
+          <div class="ib-meta" id="ibMeta"></div>
+        </div>
+      </div>
+      <div class="ib-actions">
+        <button type="button" class="btn primary" id="ibDownloadBtn">Скачать APK</button>
+        <button type="button" class="ib-close" id="ibCloseBtn" aria-label="Закрыть">×</button>
+      </div>
+    </div>
+
     <div class="toolbar">
       <input id="search" type="search" placeholder="Поиск по названию, версии, описанию..." />
       <div class="toolbar-controls">
@@ -1165,6 +1356,13 @@
       <form id="editorForm">
         <input type="hidden" id="editId" />
 
+        <div class="pub-type-tabs" id="pubTypeTabs">
+          <button type="button" class="pub-type-tab active" data-pub-mode="app">Обычное приложение</button>
+          <button type="button" class="pub-type-tab" data-pub-mode="store">Сама витрина SalimAPK</button>
+        </div>
+
+        <div class="store-mode-banner" id="storeModeBanner"></div>
+
         <label class="apk-drop" for="inApk">
           <div>
             <div style="font-weight:700;font-size:14px;">Выбрать файл (.apk до 50 МБ)</div>
@@ -1192,21 +1390,21 @@
         </div>
 
         <div class="group">
-          <div class="row-inp">
+          <div class="row-inp" id="rowName">
             <label for="fName">Название программы</label>
             <input id="fName" required placeholder="Подхватится автоматически из файла" />
           </div>
-          <div class="two-col">
+          <div class="two-col" id="rowVerWrap">
             <div class="row-inp">
               <label for="fVer">Версия</label>
-              <input id="fVer" required placeholder="v1.0" />
+              <input id="fVer" required placeholder="1.0.1" />
             </div>
-            <div class="row-inp">
+            <div class="row-inp" id="rowVerCode">
               <label for="fVerCode">Version Code</label>
               <input id="fVerCode" type="number" min="1" placeholder="10000" />
             </div>
           </div>
-          <div class="two-col">
+          <div class="two-col" id="rowPkgStatus">
             <div class="row-inp">
               <label for="fPackage">Package Name</label>
               <input id="fPackage" placeholder="com.salimapk.app" />
@@ -1220,7 +1418,7 @@
               </select>
             </div>
           </div>
-          <div class="two-col">
+          <div class="two-col" id="rowSdkArch">
             <div class="row-inp">
               <label for="fMinSdk">Мин. Android</label>
               <input id="fMinSdk" value="Android 8.0+" placeholder="Android 8.0+" />
@@ -1230,7 +1428,7 @@
               <input id="fArch" value="arm64 / universal" placeholder="arm64 / universal" />
             </div>
           </div>
-          <div class="row-inp">
+          <div class="row-inp" id="rowDesc">
             <label for="fDesc">Описание программы</label>
             <textarea id="fDesc" required placeholder="Коротко и понятно о возможностях приложения"></textarea>
           </div>
@@ -1242,7 +1440,7 @@
             <label for="fExternalUrl">Внешняя ссылка на APK (только если файл больше 50 МБ — иначе оставьте пустым)</label>
             <input id="fExternalUrl" type="url" placeholder="https://github.com/.../releases/download/..." />
           </div>
-          <label class="icon-pick" for="inIcon">
+          <label class="icon-pick" id="rowIconPick" for="inIcon">
             <img id="prevIcon" alt="" />
             <div>
               <div style="font-weight:700;font-size:14px;">Иконка приложения</div>
@@ -1252,7 +1450,7 @@
           <input id="inIcon" type="file" accept="image/*" hidden />
         </div>
 
-        <div class="picker-2">
+        <div class="picker-2" id="rowShotsPick">
           <label class="pick-box" id="boxShot1" for="inShot1">
             <img id="prevShot1" alt="" />
             <span class="pick-label" id="lblShot1">Скриншот 1</span>
@@ -1280,6 +1478,9 @@
     <div class="sheet" id="detailBody"></div>
   </div>
 
+  <!-- Закреплённый виджет «Скачать SalimAPK» -->
+  <aside class="store-widget" id="storeWidget" aria-label="Приложение SalimAPK"></aside>
+
   <!-- Collapsible Floating Transfer Dock -->
   <aside class="transfer-dock" id="transferDock" aria-live="polite">
     <div class="td-header">
@@ -1303,16 +1504,23 @@
 
   <script>
     (() => {
-      const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
-      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwbWRiZnJqandhb2F6bWxta3B3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzg5NDQsImV4cCI6MjExMzg1NDk0NH0.QNrN9-xKttQKuR6HKfs3Pjbg_Q9KCUQ_X8dhaiJDq9Y";
-      const STORAGE_BUCKET    = "salim-apks";
-      const MAX_UPLOAD_BYTES  = 50 * 1024 * 1024;
-      const TUS_CHUNK_SIZE    = 6 * 1024 * 1024;
+      const SUPABASE_URL          = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
+      const SUPABASE_ANON_KEY     = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwbWRiZnJqandhb2F6bWxta3B3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzg5NDQsImV4cCI6MjExMzg1NDk0NH0.QNrN9-xKttQKuR6HKfs3Pjbg_Q9KCUQ_X8dhaiJDq9Y";
+      const STORAGE_BUCKET        = "salim-apks";
+      const MAX_UPLOAD_BYTES      = 50 * 1024 * 1024;
+      const TUS_CHUNK_SIZE        = 6 * 1024 * 1024;
+      const STORE_APP_STATUS_KEY  = "__salim_store_release__";
 
-      const CACHE_APPS_KEY    = "salim_apk_offline_cache_v4";
-      const SESSION_KEY       = "salim_apk_sb_session_v4";
-      const THEME_KEY         = "salim_apk_theme_v4";
-      const VIEW_KEY          = "salim_apk_view_v4";
+      const CACHE_APPS_KEY        = "salim_apk_offline_cache_v4";
+      const CACHE_STORE_KEY       = "salim_apk_store_release_cache_v1";
+      const BANNER_DISMISSED_KEY  = "salim_apk_install_banner_dismissed_v1";
+      const SESSION_KEY           = "salim_apk_sb_session_v4";
+      const THEME_KEY             = "salim_apk_theme_v4";
+      const VIEW_KEY              = "salim_apk_view_v4";
+
+      const isInsideSalimApp =
+        Boolean(window.SalimAPKStore) ||
+        /SalimAPKApp\//i.test(navigator.userAgent);
 
       const isConfigured =
         SUPABASE_URL.startsWith("https://") &&
@@ -1321,9 +1529,11 @@
         !SUPABASE_ANON_KEY.includes("ТВОЙ_ANON");
 
       let apps = [];
+      let storeRelease = null;
       let session = loadStoredSession();
       let activeFilter = "all";
       let viewMode = loadStoredViewMode();
+      let publishMode = "app"; // "app" | "store"
       let tapCount = 0;
       let tapTimer = null;
       let activeDetailId = null;
@@ -1461,6 +1671,177 @@
         return Math.max(1, major * 10000 + minor * 100 + patch);
       }
 
+      function normalizeVersionTag(v) {
+        const clean = String(v || "").trim().replace(/^v/i, "");
+        return clean ? `v${clean}` : "";
+      }
+
+      function compareVersions(a, b) {
+        const pa = String(a || "").replace(/^v/i, "").match(/\d+/g) || [];
+        const pb = String(b || "").replace(/^v/i, "").match(/\d+/g) || [];
+        const len = Math.max(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+          const na = parseInt(pa[i] || "0", 10) || 0;
+          const nb = parseInt(pb[i] || "0", 10) || 0;
+          if (na > nb) return 1;
+          if (na < nb) return -1;
+        }
+        return 0;
+      }
+
+      function getInstalledSalimAppVersion() {
+        if (!isInsideSalimApp) return "";
+        try {
+          if (window.SalimAPKStore) {
+            if (typeof window.SalimAPKStore.getAppVersion === "function") {
+              const v = window.SalimAPKStore.getAppVersion();
+              if (v) return String(v).trim();
+            }
+            if (typeof window.SalimAPKStore.getVersion === "function") {
+              const v = window.SalimAPKStore.getVersion();
+              if (v) return String(v).trim();
+            }
+            if (typeof window.SalimAPKStore.appVersion === "string" && window.SalimAPKStore.appVersion.trim()) {
+              return window.SalimAPKStore.appVersion.trim();
+            }
+          }
+        } catch (_) {}
+        const m = navigator.userAgent.match(/SalimAPKApp\/([^\s;)]+)/i);
+        return m ? m[1].trim() : "";
+      }
+
+      function isStoreReleaseRow(row) {
+        if (!row) return false;
+        if (row.status === STORE_APP_STATUS_KEY) return true;
+        if (Array.isArray(row.versions) && row.versions[0] && row.versions[0].is_store_app === true) return true;
+        return false;
+      }
+
+      function getStoreReleaseMeta() {
+        if (!storeRelease) return null;
+        const latest = (storeRelease.versions || [])[0] || {};
+        const url = buildDownloadUrl(storeRelease, latest);
+        if (!url) return null;
+        const version = String(latest.version || "").trim() || "1.0.0";
+        return {
+          id: storeRelease.id,
+          version,
+          versionTag: normalizeVersionTag(version),
+          size: latest.size || "",
+          date: latest.date || "",
+          note: latest.note || "",
+          fileName: latest.fileName || `SalimAPK-${version}.apk`,
+          url
+        };
+      }
+
+      function syncStoreMetaAndBridge() {
+        const meta = getStoreReleaseMeta();
+        const actualStoreVersion = meta ? meta.version : "";
+        const metaTag = document.querySelector('meta[name="salim-version"]');
+        if (metaTag && actualStoreVersion) {
+          metaTag.setAttribute("content", actualStoreVersion);
+        }
+        if (isInsideSalimApp && actualStoreVersion) {
+          window.SalimAPKStore?.setStoreVersion?.(actualStoreVersion);
+        }
+      }
+
+      function renderStorePromotionUI() {
+        syncStoreMetaAndBridge();
+        const meta = getStoreReleaseMeta();
+        const banner = $("installBanner");
+        const widget = $("storeWidget");
+
+        /* 1. Баннер установки — только в обычном браузере и если есть APK витрины */
+        if (!isInsideSalimApp && meta) {
+          const dismissedVer = localStorage.getItem(BANNER_DISMISSED_KEY) || "";
+          const showBanner = dismissedVer !== meta.version;
+          banner.classList.toggle("show", showBanner);
+          if (showBanner) {
+            const parts = [meta.versionTag];
+            if (meta.size) parts.push(meta.size);
+            if (meta.note) parts.push(meta.note);
+            $("ibMeta").textContent = parts.join(" · ");
+          }
+        } else {
+          banner.classList.remove("show");
+        }
+
+        /* 2. Закреплённый виджет «Скачать SalimAPK» сбоку */
+        if (!meta) {
+          if (isAdmin()) {
+            widget.classList.add("show");
+            widget.innerHTML = `
+              <div class="sw-logo">SA</div>
+              <div class="sw-info">
+                <div class="sw-name">SalimAPK</div>
+                <div class="sw-meta">APK витрины не добавлен</div>
+              </div>
+              <div class="sw-actions">
+                <button type="button" class="btn primary xs" data-store-action="edit">Загрузить</button>
+              </div>
+            `;
+          } else {
+            widget.classList.remove("show");
+            widget.innerHTML = "";
+          }
+          return;
+        }
+
+        const installedVer = getInstalledSalimAppVersion();
+        const hasNewerForApp = isInsideSalimApp && installedVer && compareVersions(meta.version, installedVer) > 0;
+        const subText = [meta.versionTag, meta.size].filter(Boolean).join(" · ");
+
+        let mainControlHtml = "";
+        if (isInsideSalimApp) {
+          if (hasNewerForApp) {
+            mainControlHtml = `<button type="button" class="btn primary xs" data-store-action="download">Обновить до ${esc(meta.versionTag)}</button>`;
+          } else {
+            mainControlHtml = `<span class="sw-status-pill">Установлено</span>`;
+          }
+        } else {
+          mainControlHtml = `<button type="button" class="btn primary xs" data-store-action="download">Скачать SalimAPK</button>`;
+        }
+
+        widget.classList.add("show");
+        widget.innerHTML = `
+          <div class="sw-logo">SA</div>
+          <div class="sw-info">
+            <div class="sw-name">SalimAPK</div>
+            <div class="sw-meta">${esc(subText)}</div>
+          </div>
+          <div class="sw-actions">
+            ${mainControlHtml}
+            ${isAdmin() ? `<button type="button" class="btn xs" data-store-action="edit" title="Обновить APK витрины">Обн.</button>` : ""}
+          </div>
+        `;
+      }
+
+      function triggerStoreApkDownload() {
+        const meta = getStoreReleaseMeta();
+        if (!meta) {
+          toast("APK витрины ещё не опубликован");
+          return;
+        }
+
+        sbFetch("/rest/v1/rpc/increment_salim_download", {
+          method: "POST",
+          body: JSON.stringify({ target_app_id: meta.id })
+        }).catch(() => {});
+
+        if (isInsideSalimApp) {
+          const handled = callAndroidBridge("onDownloadStarted", "SalimAPK", String(meta.version), String(meta.url));
+          if (handled === true) {
+            toast(`Обновление SalimAPK ${meta.versionTag} передано в загрузчик`);
+            return;
+          }
+        }
+
+        startDirectBrowserDownload(meta.url, meta.fileName);
+        toast(`Скачивание SalimAPK ${meta.versionTag}`);
+      }
+
       function buildDownloadUrl(app, ver) {
         const cleanUrl = safeHttpsUrl(ver && ver.url);
         if (!cleanUrl) return "";
@@ -1496,6 +1877,7 @@
         if (next) localStorage.setItem(SESSION_KEY, JSON.stringify(next));
         else localStorage.removeItem(SESSION_KEY);
         syncAdminUI();
+        renderStorePromotionUI();
       }
 
       async function getValidAccessToken() {
@@ -1889,6 +2271,7 @@
           $("configAlert").classList.add("show");
           $("catalogSub").textContent = "Требуется подключение Supabase";
           renderGrid();
+          renderStorePromotionUI();
           return;
         }
         $("configAlert").classList.remove("show");
@@ -1897,9 +2280,17 @@
           const cached = localStorage.getItem(CACHE_APPS_KEY);
           if (cached) {
             try {
-              apps = JSON.parse(cached) || [];
+              const parsed = JSON.parse(cached) || [];
+              apps = parsed.filter(item => !isStoreReleaseRow(item));
               publishCatalogToShell();
               renderGrid();
+            } catch (_) {}
+          }
+          const cachedStore = localStorage.getItem(CACHE_STORE_KEY);
+          if (cachedStore) {
+            try {
+              storeRelease = JSON.parse(cachedStore) || null;
+              renderStorePromotionUI();
             } catch (_) {}
           }
         }
@@ -1912,9 +2303,16 @@
             pendingCatalogRefresh = true;
             return;
           }
-          apps = Array.isArray(rows) ? rows.map(normalizeApp) : [];
+          const normalized = Array.isArray(rows) ? rows.map(normalizeApp) : [];
+          storeRelease = normalized.find(isStoreReleaseRow) || null;
+          apps = normalized.filter(item => !isStoreReleaseRow(item));
+
           localStorage.setItem(CACHE_APPS_KEY, JSON.stringify(apps));
+          if (storeRelease) localStorage.setItem(CACHE_STORE_KEY, JSON.stringify(storeRelease));
+          else localStorage.removeItem(CACHE_STORE_KEY);
+
           publishCatalogToShell();
+          renderStorePromotionUI();
           $("catalogSub").textContent = apps.length
             ? `Доступно приложений: ${apps.length}`
             : "Прямое скачивание без регистрации";
@@ -1927,6 +2325,7 @@
             ? `Офлайн-кэш (${apps.length} прил.)`
             : "Нет связи с сервером";
           if (!apps.length) renderGrid();
+          renderStorePromotionUI();
         }
       }
 
@@ -2035,10 +2434,14 @@
         const { name, version } = parseFilenameMeta(file.name);
         const sizeMb = (file.size / (1024 * 1024)).toFixed(1) + " МБ";
 
-        if (!$("fName").value.trim()) $("fName").value = name;
-        $("fVer").value = version;
-        $("fVerCode").value = deriveVersionCode(version);
-        if (!$("fPackage").value.trim()) $("fPackage").value = derivePackageName($("fName").value.trim() || name);
+        if (publishMode === "store") {
+          $("fVer").value = version.replace(/^v/i, "");
+        } else {
+          if (!$("fName").value.trim()) $("fName").value = name;
+          $("fVer").value = version;
+          $("fVerCode").value = deriveVersionCode(version);
+          if (!$("fPackage").value.trim()) $("fPackage").value = derivePackageName($("fName").value.trim() || name);
+        }
 
         draft.fileName = file.name;
         draft.sizeMb = sizeMb;
@@ -2273,7 +2676,57 @@
         renderTransferDock();
       }
 
-      function openEditor(appId = "") {
+      /* Переключение режима формы: Обычное приложение | Сама витрина SalimAPK */
+      function applyPublishMode(mode, prefillStore = false) {
+        publishMode = mode === "store" ? "store" : "app";
+        const isStore = publishMode === "store";
+
+        $("pubTypeTabs").querySelectorAll(".pub-type-tab").forEach(tab => {
+          tab.classList.toggle("active", tab.dataset.pubMode === publishMode);
+        });
+
+        ["rowName", "rowVerCode", "rowPkgStatus", "rowSdkArch", "rowDesc", "rowIconPick", "rowShotsPick"].forEach(id => {
+          $(id).classList.toggle("hidden-field", isStore);
+        });
+
+        $("rowVerWrap").style.gridTemplateColumns = isStore ? "1fr" : "1fr 1fr";
+        $("fName").required = !isStore;
+        $("fDesc").required = !isStore;
+
+        const banner = $("storeModeBanner");
+        if (isStore) {
+          const meta = getStoreReleaseMeta();
+          banner.classList.add("show");
+          banner.innerHTML = meta
+            ? `<b>Релиз приложения SalimAPK</b> · сейчас опубликована версия <b>${esc(meta.versionTag)}</b>${meta.size ? ` (${esc(meta.size)})` : ""}${meta.date ? ` от ${esc(meta.date)}` : ""}. Новая публикация обновит эту запись и не попадёт в общий список программ.`
+            : `<b>Релиз приложения SalimAPK</b> · сохраняется отдельно от общего каталога программ и отображается в виджете «Скачать SalimAPK» и баннере для браузера.`;
+          $("editorTitle").textContent = meta ? "Обновить витрину SalimAPK" : "Опубликовать витрину SalimAPK";
+          $("btnSaveApp").textContent = meta ? "Обновить SalimAPK" : "Опубликовать SalimAPK";
+          $("btnDeleteApp").style.display = "none";
+
+          if (prefillStore && meta) {
+            $("fVer").value = meta.version;
+            $("fChanges").value = meta.note || "";
+            $("apkInfo").textContent = `Текущий APK: ${meta.fileName} (${meta.size || "—"}) · выберите новый файл для обновления`;
+          } else if (!draft.apkFile) {
+            $("apkInfo").textContent = "Выберите актуальный APK-файл приложения SalimAPK";
+          }
+        } else {
+          banner.classList.remove("show");
+          const editId = $("editId").value;
+          const existing = editId ? apps.find(a => a.id === editId) : null;
+          $("editorTitle").textContent = existing ? `Обновить: ${existing.name}` : "Новое приложение";
+          $("btnSaveApp").textContent = existing ? "Опубликовать обновление" : "Опубликовать на сайт";
+          $("btnDeleteApp").style.display = existing ? "inline-flex" : "none";
+          if (!draft.apkFile) {
+            $("apkInfo").textContent = existing
+              ? "Выберите новый .apk (или оставьте пустым, если меняете только текст/фото)"
+              : "Загрузится в облако сам · автоподхват названия, версии, размера и SHA-256";
+          }
+        }
+      }
+
+      function openEditor(appId = "", initialMode = "app") {
         if (!isAdmin()) return;
         if (isPublishing) {
           restoreEditor();
@@ -2284,9 +2737,7 @@
         const existing = appId ? apps.find(a => a.id === appId) : null;
         $("editorForm").reset();
         $("editId").value = existing ? existing.id : "";
-        $("editorTitle").textContent = existing ? `Обновить: ${existing.name}` : "Новое приложение";
-        $("btnSaveApp").textContent = existing ? "Опубликовать обновление" : "Опубликовать на сайт";
-        $("btnDeleteApp").style.display = existing ? "inline-flex" : "none";
+        $("pubTypeTabs").style.display = existing ? "none" : "grid";
         updateUploadUI(false);
 
         const latest = existing && existing.versions && existing.versions[0] ? existing.versions[0] : {};
@@ -2318,11 +2769,9 @@
           $("fDesc").value = existing.description || "";
           $("fChanges").value = "";
           $("fExternalUrl").value = "";
-          $("apkInfo").textContent = "Выберите новый .apk (или оставьте пустым, если меняете только текст/фото)";
-        } else {
-          $("apkInfo").textContent = "Загрузится в облако сам · автоподхват названия, версии, размера и SHA-256";
         }
 
+        applyPublishMode(existing ? "app" : initialMode, !existing && initialMode === "store");
         updateEditorPreviews();
         $("editorSheet").classList.remove("minimized");
         $("editorSheet").classList.add("open");
@@ -2345,16 +2794,11 @@
         e.preventDefault();
         if (!isAdmin() || isPublishing) return;
 
-        const id = $("editId").value;
-        const existing = id ? apps.find(a => a.id === id) : null;
-        const name = $("fName").value.trim();
-        const version = $("fVer").value.trim() || "v1.0";
-        const versionCode = parseInt($("fVerCode").value, 10) || deriveVersionCode(version);
-        const packageName = $("fPackage").value.trim() || derivePackageName(name);
-        const status = $("fStatus").value;
-        const minSdk = $("fMinSdk").value.trim() || "Android 8.0+";
-        const arch = $("fArch").value.trim() || "arm64 / universal";
-        const description = $("fDesc").value.trim();
+        const isStoreMode = publishMode === "store";
+        const id = isStoreMode ? (storeRelease ? storeRelease.id : "") : $("editId").value;
+        const existing = isStoreMode ? storeRelease : (id ? apps.find(a => a.id === id) : null);
+
+        const version = $("fVer").value.trim() || "1.0.0";
         const note = $("fChanges").value.trim();
         const extUrlRaw = $("fExternalUrl").value.trim();
         const extUrl = extUrlRaw ? safeHttpsUrl(extUrlRaw) : "";
@@ -2371,10 +2815,12 @@
         clearEditorError();
         isPublishing = true;
         $("btnSaveApp").disabled = true;
-        const uploadId = existing ? existing.id : ("upload_" + Date.now());
+
+        const appDisplayName = isStoreMode ? "SalimAPK" : $("fName").value.trim();
+        const uploadId = existing ? existing.id : ((isStoreMode ? "store_" : "upload_") + Date.now());
         activeUploadState = {
           id: uploadId,
-          fileName: draft.fileName || `${name}-${version}.apk`,
+          fileName: draft.fileName || `${appDisplayName}-${version}.apk`,
           label: "Подготовка...",
           pct: 0,
           loaded: 0,
@@ -2386,25 +2832,25 @@
 
         let currentStep = "Подготовка";
         try {
-          let iconUrl = draft.uploadedIconUrl || (existing ? (existing.icon || "") : "");
-          let shot1Url = draft.uploadedShot1Url || (existing ? (existing.shot1 || "") : "");
-          let shot2Url = draft.uploadedShot2Url || (existing ? (existing.shot2 || "") : "");
+          let iconUrl = isStoreMode ? "" : (draft.uploadedIconUrl || (existing ? (existing.icon || "") : ""));
+          let shot1Url = isStoreMode ? "" : (draft.uploadedShot1Url || (existing ? (existing.shot1 || "") : ""));
+          let shot2Url = isStoreMode ? "" : (draft.uploadedShot2Url || (existing ? (existing.shot2 || "") : ""));
 
-          if (draft.iconBlob && !draft.uploadedIconUrl) {
+          if (!isStoreMode && draft.iconBlob && !draft.uploadedIconUrl) {
             currentStep = "Загрузка иконки";
             activeUploadState.label = "Загрузка иконки...";
             updateUploadUI(true, { label: "Загрузка иконки...", pct: 10 });
             iconUrl = await uploadToStorage(makeSafeStoragePath("media", "icon.jpg", ".jpg"), draft.iconBlob, "image/jpeg");
             draft.uploadedIconUrl = iconUrl;
           }
-          if (draft.shot1Blob && !draft.uploadedShot1Url) {
+          if (!isStoreMode && draft.shot1Blob && !draft.uploadedShot1Url) {
             currentStep = "Загрузка скриншота 1";
             activeUploadState.label = "Загрузка скриншота 1...";
             updateUploadUI(true, { label: "Загрузка скриншота 1...", pct: 20 });
             shot1Url = await uploadToStorage(makeSafeStoragePath("media", "shot1.jpg", ".jpg"), draft.shot1Blob, "image/jpeg");
             draft.uploadedShot1Url = shot1Url;
           }
-          if (draft.shot2Blob && !draft.uploadedShot2Url) {
+          if (!isStoreMode && draft.shot2Blob && !draft.uploadedShot2Url) {
             currentStep = "Загрузка скриншота 2";
             activeUploadState.label = "Загрузка скриншота 2...";
             updateUploadUI(true, { label: "Загрузка скриншота 2...", pct: 30 });
@@ -2414,11 +2860,12 @@
 
           let apkUrl = extUrl || draft.uploadedApkUrl || "";
           if (draft.apkFile && !draft.uploadedApkUrl) {
-            currentStep = "Выгрузка APK";
+            currentStep = isStoreMode ? "Выгрузка APK витрины" : "Выгрузка APK";
             const baseLabel = `Выгрузка ${draft.fileName}`;
             activeUploadState.label = baseLabel;
             updateUploadUI(true, { label: baseLabel, pct: 0, loaded: 0, total: draft.apkFile.size });
-            const path = makeSafeStoragePath("apks", draft.fileName, ".apk");
+            const folder = isStoreMode ? "store" : "apks";
+            const path = makeSafeStoragePath(folder, draft.fileName, ".apk");
             apkUrl = await uploadToStorage(
               path,
               draft.apkFile,
@@ -2441,49 +2888,85 @@
           }
 
           currentStep = "Запись в базу salim_apps";
-          activeUploadState.label = "Публикация в каталог...";
-          updateUploadUI(true, { label: "Публикация в каталог...", pct: 100 });
+          activeUploadState.label = "Публикация...";
+          updateUploadUI(true, { label: "Публикация...", pct: 100 });
 
           const today = new Date().toLocaleDateString("ru-RU");
           const prevVersions = existing && Array.isArray(existing.versions) ? [...existing.versions] : [];
           const prevLatest = prevVersions[0] || {};
           const finalUrl = apkUrl || prevLatest.url || "";
 
-          const verEntry = {
-            version,
-            versionCode,
-            packageName,
-            date: today,
-            size: draft.sizeMb || prevLatest.size || "",
-            note,
-            sha256: draft.sha256 || prevLatest.sha256 || "",
-            fileName: draft.fileName || prevLatest.fileName || `${name}-${version}.apk`,
-            url: finalUrl
-          };
-
-          let nextVersions;
-          if (existing) {
-            if (prevLatest.version === version) {
-              nextVersions = [{ ...prevLatest, ...verEntry, note: note || prevLatest.note || "" }, ...prevVersions.slice(1)];
-            } else {
-              nextVersions = [verEntry, ...prevVersions];
-            }
+          let payload;
+          if (isStoreMode) {
+            const storeVerEntry = {
+              version,
+              versionCode: deriveVersionCode(version),
+              packageName: "com.salimapk.store",
+              date: today,
+              size: draft.sizeMb || prevLatest.size || "",
+              note,
+              sha256: draft.sha256 || prevLatest.sha256 || "",
+              fileName: draft.fileName || prevLatest.fileName || `SalimAPK-${version}.apk`,
+              url: finalUrl,
+              is_store_app: true
+            };
+            payload = {
+              name: "SalimAPK",
+              description: note || "Официальное Android-приложение витрины SalimAPK",
+              status: STORE_APP_STATUS_KEY,
+              min_sdk: "Android 8.0+",
+              arch: "arm64 / universal",
+              icon_url: "",
+              shot1_url: "",
+              shot2_url: "",
+              versions: [storeVerEntry],
+              updated_at: new Date().toISOString()
+            };
           } else {
-            nextVersions = [verEntry];
-          }
+            const name = appDisplayName;
+            const versionCode = parseInt($("fVerCode").value, 10) || deriveVersionCode(version);
+            const packageName = $("fPackage").value.trim() || derivePackageName(name);
+            const status = $("fStatus").value;
+            const minSdk = $("fMinSdk").value.trim() || "Android 8.0+";
+            const arch = $("fArch").value.trim() || "arm64 / universal";
+            const description = $("fDesc").value.trim();
 
-          const payload = {
-            name,
-            description,
-            status,
-            min_sdk: minSdk,
-            arch,
-            icon_url: iconUrl,
-            shot1_url: shot1Url,
-            shot2_url: shot2Url,
-            versions: nextVersions,
-            updated_at: new Date().toISOString()
-          };
+            const verEntry = {
+              version,
+              versionCode,
+              packageName,
+              date: today,
+              size: draft.sizeMb || prevLatest.size || "",
+              note,
+              sha256: draft.sha256 || prevLatest.sha256 || "",
+              fileName: draft.fileName || prevLatest.fileName || `${name}-${version}.apk`,
+              url: finalUrl
+            };
+
+            let nextVersions;
+            if (existing) {
+              if (prevLatest.version === version) {
+                nextVersions = [{ ...prevLatest, ...verEntry, note: note || prevLatest.note || "" }, ...prevVersions.slice(1)];
+              } else {
+                nextVersions = [verEntry, ...prevVersions];
+              }
+            } else {
+              nextVersions = [verEntry];
+            }
+
+            payload = {
+              name,
+              description,
+              status,
+              min_sdk: minSdk,
+              arch,
+              icon_url: iconUrl,
+              shot1_url: shot1Url,
+              shot2_url: shot2Url,
+              versions: nextVersions,
+              updated_at: new Date().toISOString()
+            };
+          }
 
           const res = existing
             ? await sbFetch(
@@ -2508,7 +2991,11 @@
           $("editorSheet").classList.remove("open", "minimized");
           updateUploadUI(false);
           await loadCatalog(true, true);
-          toast(existing ? `Обновление ${name} ${version} опубликовано!` : `${name} ${version} опубликовано на сайте!`);
+          toast(
+            isStoreMode
+              ? `Витрина SalimAPK ${normalizeVersionTag(version)} опубликована!`
+              : (existing ? `Обновление ${appDisplayName} ${version} опубликовано!` : `${appDisplayName} ${version} опубликовано на сайте!`)
+          );
         } catch (err) {
           restoreEditor();
           showEditorError(currentStep, err);
@@ -2517,7 +3004,9 @@
           isPublishing = false;
           activeUploadState = null;
           $("btnSaveApp").disabled = false;
-          $("btnSaveApp").textContent = existing ? "Опубликовать обновление" : "Опубликовать на сайт";
+          $("btnSaveApp").textContent = isStoreMode
+            ? (storeRelease ? "Обновить SalimAPK" : "Опубликовать SalimAPK")
+            : (existing ? "Опубликовать обновление" : "Опубликовать на сайт");
           updateUploadUI(false);
         }
       }
@@ -3086,7 +3575,7 @@
       $("brandTap").addEventListener("click", handleBrandTap);
       $("btnTheme").addEventListener("click", toggleTheme);
       $("btnShareSite").addEventListener("click", () => shareItem("Salim APK", "Каталог APK-приложений", location.href));
-      $("btnAddNew").addEventListener("click", () => openEditor(""));
+      $("btnAddNew").addEventListener("click", () => openEditor("", "app"));
       $("btnLogout").addEventListener("click", logout);
       $("btnDeleteApp").addEventListener("click", deleteCurrentApp);
       $("btnCloseEditor").addEventListener("click", closeEditorSafe);
@@ -3096,6 +3585,28 @@
         if (activeUploadState && activeUploadState.xhr) {
           activeUploadState.xhr.abort();
         }
+      });
+
+      $("pubTypeTabs").addEventListener("click", e => {
+        if (isPublishing) return;
+        const tab = e.target.closest(".pub-type-tab");
+        if (!tab) return;
+        applyPublishMode(tab.dataset.pubMode, tab.dataset.pubMode === "store");
+      });
+
+      $("ibDownloadBtn").addEventListener("click", triggerStoreApkDownload);
+      $("ibCloseBtn").addEventListener("click", () => {
+        const meta = getStoreReleaseMeta();
+        if (meta) localStorage.setItem(BANNER_DISMISSED_KEY, meta.version);
+        $("installBanner").classList.remove("show");
+      });
+
+      $("storeWidget").addEventListener("click", e => {
+        const btn = e.target.closest("[data-store-action]");
+        if (!btn) return;
+        const action = btn.dataset.storeAction;
+        if (action === "download") triggerStoreApkDownload();
+        else if (action === "edit" && isAdmin()) openEditor("", "store");
       });
 
       $("viewSwitch").addEventListener("click", e => {
@@ -3167,7 +3678,7 @@
           const url = location.href.split("#")[0] + "#" + encodeURIComponent(app.id);
           shareItem(`${app.name} — Salim APK`, app.description || "", url);
         } else if (action === "edit") {
-          openEditor(appId);
+          openEditor(appId, "app");
         } else if (action === "shot") {
           const idx = Number(target.dataset.idx) || 0;
           const imgs = [safeHttpsUrl(app.shot1), safeHttpsUrl(app.shot2)].filter(Boolean);
@@ -3191,7 +3702,7 @@
           shareItem(`${app.name} — Salim APK`, app.description || "", url);
           return;
         }
-        if (e.target.id === "detailEditBtn") { $("detailSheet").classList.remove("open"); openEditor(app.id); return; }
+        if (e.target.id === "detailEditBtn") { $("detailSheet").classList.remove("open"); openEditor(app.id, "app"); return; }
 
         const shotEl = e.target.closest("[data-detail-shot]");
         if (shotEl) {
@@ -3371,6 +3882,7 @@
       initTheme();
       syncViewSwitchUI();
       syncAdminUI();
+      renderStorePromotionUI();
       loadCatalog(false, true).then(checkHash);
     })();
   </script>
