@@ -1993,13 +1993,11 @@
             activeUploadState.label = label;
             updateUploadUI(true, { label, pct: 0, loaded: 0, total: draft.apkFile.size });
             const path = makeSafeStoragePath("apks", draft.fileName, ".apk");
-            apkUrl = await uploadToStorage(
+apkUrl = await uploadToStorage(
               path,
               draft.apkFile,
               "application/vnd.android.package-archive",
               {
-                bridgeId: uploadId,
-                bridgeFileName: draft.fileName,
                 onProgress: st => {
                   if (!activeUploadState) return;
                   activeUploadState.pct = st.pct;
