@@ -790,9 +790,9 @@
       </p>
       <form id="authForm">
         <div class="group">
-          <div class="row-inp">
-            <label for="aEmail">Email администратора</label>
-            <input id="aEmail" type="email" required autocomplete="username" />
+<div class="row-inp">
+            <label for="aEmail">Логин или Email администратора</label>
+            <input id="aEmail" type="text" required autocomplete="username" />
           </div>
           <div class="row-inp">
             <label for="aPass">Пароль</label>
@@ -1250,9 +1250,10 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
         tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
       }
 
-      async function onAuthSubmit(e) {
+async function onAuthSubmit(e) {
         e.preventDefault();
-        const email = $("aEmail").value.trim();
+        const rawLogin = $("aEmail").value.trim();
+        const email = rawLogin.includes("@") ? rawLogin : `${rawLogin}@salim.apk`;
         const password = $("aPass").value;
         const btn = $("authSubmitBtn");
         btn.disabled = true;
