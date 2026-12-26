@@ -60,7 +60,7 @@
         radial-gradient(760px 420px at 92% 0%, var(--bg-grad-2), transparent 58%),
         var(--bg);
       color: var(--text);
-      padding-bottom: calc(64px + env(safe-area-inset-bottom));
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
       overflow-x: hidden;
       -webkit-user-select: none;
       user-select: none;
@@ -370,13 +370,39 @@
       padding: 8px;
     }
 
+    .card-dl-prog {
+      display: none;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--card-2);
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+    }
+    .card-dl-prog.show { display: block; }
+    .card-dl-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
     .card-actions {
       margin-top: auto;
       display: flex;
       gap: 8px;
       align-items: center;
     }
-    .card-actions .dl-main { flex: 1; border-radius: var(--r-btn); padding: 11px 12px; font-size: 14px; }
+    .card-actions .dl-main {
+      flex: 1;
+      border-radius: var(--r-btn);
+      padding: 11px 12px;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .empty-state {
       grid-column: 1 / -1;
@@ -404,6 +430,7 @@
     }
     @media (min-width: 700px) { .sheet-bg { align-items: center; padding: 20px; } }
     .sheet-bg.open { display: flex; }
+    .sheet-bg.minimized { display: none !important; }
 
     .sheet {
       width: 100%;
@@ -495,17 +522,29 @@
     .upload-progress {
       display: none;
       margin-bottom: 12px;
-      padding: 11px 13px;
-      border-radius: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
       background: var(--card-2);
+      box-shadow: inset 0 0 0 0.5px var(--sep);
     }
     .upload-progress.show { display: block; }
     .prog-head {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
+    }
+    .prog-sub {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
     }
     .prog-track {
       height: 8px;
@@ -518,7 +557,7 @@
       width: 0%;
       border-radius: 99px;
       background: linear-gradient(90deg, var(--accent), var(--green));
-      transition: width 0.15s linear;
+      transition: width 0.14s linear;
     }
 
     .icon-pick {
@@ -689,6 +728,92 @@
       font-size: 12.5px;
     }
 
+    /* Collapsible Floating Transfer Dock (Upload / Download) */
+    .transfer-dock {
+      position: fixed;
+      right: 14px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      z-index: 80;
+      width: min(380px, calc(100vw - 28px));
+      background: var(--elev);
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45), inset 0 0 0 0.5px var(--sep);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: riseIn 0.25s var(--spring) both;
+    }
+    .transfer-dock.show { display: flex; }
+    .transfer-dock.collapsed {
+      width: auto;
+      max-width: calc(100vw - 28px);
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+    .td-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .td-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .td-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      flex-shrink: 0;
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .td-list { display: flex; flex-direction: column; gap: 8px; }
+    .transfer-dock.collapsed .td-list { display: none; }
+    .td-item {
+      background: var(--card-2);
+      border-radius: 13px;
+      padding: 9px 11px;
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+    }
+    .td-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .td-item-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .td-item-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .td-item-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      justify-content: flex-end;
+    }
+    .btn.xs { padding: 4px 10px; font-size: 11.5px; }
+
     .viewer-bg {
       position: fixed;
       inset: 0;
@@ -785,7 +910,7 @@
         <h2>Вход администратора</h2>
         <button class="btn" data-close>Закрыть</button>
       </div>
-<p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
         Введите логин и пароль администратора.
       </p>
       <form id="authForm">
@@ -809,7 +934,10 @@
     <div class="sheet">
       <div class="sheet-head">
         <h2 id="editorTitle">Новое приложение</h2>
-        <button class="btn" data-close>Отмена</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn" id="btnMinimizeEditor" style="display:none;">Свернуть</button>
+          <button type="button" class="btn" id="btnCloseEditor">Отмена</button>
+        </div>
       </div>
 
       <form id="editorForm">
@@ -830,6 +958,15 @@
             <span id="progPct">0%</span>
           </div>
           <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+          <div class="prog-sub">
+            <span id="progBytes">0 / 0 МБ</span>
+            <span id="progSpeed">0 КБ/с</span>
+            <span id="progEta">Расчёт...</span>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+            <button type="button" class="btn xs" id="btnMinimizeUpload">Свернуть окно</button>
+            <button type="button" class="btn xs danger" id="btnCancelUpload">Отменить</button>
+          </div>
         </div>
 
         <div class="group">
@@ -841,6 +978,16 @@
             <div class="row-inp">
               <label for="fVer">Версия</label>
               <input id="fVer" required placeholder="v1.0" />
+            </div>
+            <div class="row-inp">
+              <label for="fVerCode">Version Code</label>
+              <input id="fVerCode" type="number" min="1" placeholder="10000" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="row-inp">
+              <label for="fPackage">Package Name</label>
+              <input id="fPackage" placeholder="com.salimapk.app" />
             </div>
             <div class="row-inp">
               <label for="fStatus">Статус сборки</label>
@@ -909,6 +1056,18 @@
     <div class="sheet" id="detailBody"></div>
   </div>
 
+  <!-- Collapsible Floating Transfer Dock -->
+  <aside class="transfer-dock" id="transferDock" aria-live="polite">
+    <div class="td-header">
+      <div class="td-title">
+        <span class="td-dot"></span>
+        <span id="tdSummary">Передача файлов</span>
+      </div>
+      <button type="button" class="btn xs" id="tdToggleBtn">Свернуть</button>
+    </div>
+    <div class="td-list" id="tdList"></div>
+  </aside>
+
   <!-- Lightbox -->
   <div class="viewer-bg" id="viewer">
     <button class="btn icon-only" id="viewerPrev" aria-label="Назад">‹</button>
@@ -920,13 +1079,10 @@
 
   <script>
     (() => {
-      // =========================================================================
-      // ВСТАВЬ СВОИ ДАННЫЕ ИЗ SUPABASE (Project Settings → API)
-      // =========================================================================
-const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
+      const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
       const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdwbWRiZnJqandhb2F6bWxta3B3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzg5NDQsImV4cCI6MjExMzg1NDk0NH0.QNrN9-xKttQKuR6HKfs3Pjbg_Q9KCUQ_X8dhaiJDq9Y";
       const STORAGE_BUCKET    = "salim-apks";
-      const MAX_UPLOAD_BYTES  = 50 * 1024 * 1024; // 50 МБ лимит бесплатного Storage
+      const MAX_UPLOAD_BYTES  = 50 * 1024 * 1024;
 
       const CACHE_APPS_KEY    = "salim_apk_offline_cache_v4";
       const SESSION_KEY       = "salim_apk_sb_session_v4";
@@ -949,6 +1105,10 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
       let viewerImages = [];
       let viewerIdx = 0;
       let isPublishing = false;
+      let pendingCatalogRefresh = false;
+      let dockCollapsed = false;
+      let activeUploadState = null; // { id, fileName, pct, loaded, total, speedBps, etaSec, label, xhr }
+      const activeDownloads = new Map(); // appId -> { id, appId, verIndex, name, version, fileName, pct, loaded, total, speedBps, etaSec, xhr }
 
       let draft = {
         apkFile: null,
@@ -970,6 +1130,22 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
 
       function isAdmin() {
         return !!(session && session.access_token);
+      }
+
+      /* Lock check: disables background reloads / interval redraws while form is open or file is uploading */
+      function isEditorLocked() {
+        const sheet = $("editorSheet");
+        return isPublishing || !!activeUploadState || (sheet && sheet.classList.contains("open"));
+      }
+
+      /* Safe Android WebView Bridge helper */
+      function callAndroidBridge(method, ...args) {
+        try {
+          if (window.SalimAPKStore && typeof window.SalimAPKStore[method] === "function") {
+            return window.SalimAPKStore[method](...args);
+          }
+        } catch (_) {}
+        return undefined;
       }
 
       function toast(msg) {
@@ -994,6 +1170,73 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
         if (!iso) return "";
         const d = new Date(iso);
         return isNaN(d) ? String(iso) : d.toLocaleDateString("ru-RU");
+      }
+
+      function formatBytes(bytes) {
+        const b = Number(bytes) || 0;
+        if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " МБ";
+        if (b >= 1024) return Math.round(b / 1024) + " КБ";
+        return b + " Б";
+      }
+
+      function formatSpeed(bps) {
+        const v = Number(bps) || 0;
+        if (v <= 0) return "—";
+        if (v >= 1024 * 1024) return (v / (1024 * 1024)).toFixed(2) + " МБ/с";
+        if (v >= 1024) return Math.round(v / 1024) + " КБ/с";
+        return Math.round(v) + " Б/с";
+      }
+
+      function formatEta(sec) {
+        if (!isFinite(sec) || sec < 0) return "расчёт...";
+        const s = Math.ceil(sec);
+        if (s < 60) return `~${s} сек`;
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return rem ? `~${m} мин ${rem} сек` : `~${m} мин`;
+      }
+
+      function derivePackageName(name) {
+        const slug = String(name || "app")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "")
+          .slice(0, 24) || "app";
+        return `com.salimapk.${slug}`;
+      }
+
+      function deriveVersionCode(version) {
+        const nums = String(version || "").match(/\d+/g);
+        if (!nums || !nums.length) return 1;
+        const major = parseInt(nums[0] || "0", 10) || 0;
+        const minor = parseInt(nums[1] || "0", 10) || 0;
+        const patch = parseInt(nums[2] || "0", 10) || 0;
+        return Math.max(1, major * 10000 + minor * 100 + patch);
+      }
+
+      function buildDownloadUrl(app, ver) {
+        const cleanUrl = safeHttpsUrl(ver && ver.url);
+        if (!cleanUrl) return "";
+        const fileName = (ver && ver.fileName) || `${app.name}-${(ver && ver.version) || "v1.0"}.apk`;
+        const isSbStorage = cleanUrl.includes("/storage/v1/object/public/");
+        return isSbStorage
+          ? `${cleanUrl}${cleanUrl.includes("?") ? "&" : "?"}download=${encodeURIComponent(fileName)}`
+          : cleanUrl;
+      }
+
+      /* Publish up-to-date catalog to Android shell */
+      function publishCatalogToShell() {
+        const payload = apps.map(a => {
+          const latest = (a.versions || [])[0] || {};
+          const version = latest.version || "v1.0";
+          return {
+            name: a.name || "",
+            packageName: latest.packageName || derivePackageName(a.name),
+            version,
+            versionCode: Number(latest.versionCode) || deriveVersionCode(version),
+            downloadUrl: buildDownloadUrl(a, latest)
+          };
+        });
+        callAndroidBridge("registerCatalog", JSON.stringify(payload));
       }
 
       function loadStoredSession() {
@@ -1076,37 +1319,85 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
         return `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${name}`;
       }
 
-      async function uploadToStorage(storagePath, blob, contentType, onProgress) {
+      /* XMLHttpRequest upload with exact speed, ETA, cancel & Android bridge callbacks */
+      async function uploadToStorage(storagePath, blob, contentType, options = {}) {
+        const { onProgress, bridgeId, bridgeFileName } = options;
         const token = await getValidAccessToken();
         if (!token) throw new Error("Нужна авторизация администратора");
         const encodedPath = storagePath.split("/").map(encodeURIComponent).join("/");
         const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${encodedPath}`;
+        const totalBytes = Number(blob.size) || 0;
+        let bridgeStarted = false;
 
-        await new Promise((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("POST", uploadUrl, true);
-          xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
-          xhr.setRequestHeader("Authorization", `Bearer ${token}`);
-          xhr.setRequestHeader("x-upsert", "true");
-          xhr.setRequestHeader("Content-Type", contentType || "application/octet-stream");
+        if (bridgeId && bridgeFileName) {
+          callAndroidBridge("onUploadStarted", String(bridgeId), String(bridgeFileName), totalBytes);
+          bridgeStarted = true;
+        }
 
-          xhr.upload.onprogress = ev => {
-            if (ev.lengthComputable && typeof onProgress === "function") {
-              onProgress(Math.round((ev.loaded / ev.total) * 100));
-            }
-          };
-          xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) resolve();
-            else reject(new Error(`Ошибка загрузки файла (${xhr.status}): ${xhr.responseText || "проверьте SQL-политики Storage"}`));
-          };
-          xhr.onerror = () => reject(new Error("Сбой сети при загрузке файла"));
-          xhr.send(blob);
-        });
+        try {
+          await new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            if (activeUploadState) activeUploadState.xhr = xhr;
+            xhr.open("POST", uploadUrl, true);
+            xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+            xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+            xhr.setRequestHeader("x-upsert", "true");
+            xhr.setRequestHeader("Content-Type", contentType || "application/octet-stream");
 
-        return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodedPath}`;
+            const startedAt = performance.now();
+            let lastTime = startedAt;
+            let lastLoaded = 0;
+            let smoothSpeed = 0;
+            let lastBridgeEmit = 0;
+
+            xhr.upload.onprogress = ev => {
+              const total = ev.lengthComputable && ev.total > 0 ? ev.total : totalBytes;
+              const loaded = ev.loaded || 0;
+              const now = performance.now();
+              const dt = (now - lastTime) / 1000;
+              if (dt >= 0.2 || loaded === total) {
+                const instSpeed = dt > 0 ? (loaded - lastLoaded) / dt : 0;
+                smoothSpeed = smoothSpeed > 0 ? (smoothSpeed * 0.65 + instSpeed * 0.35) : instSpeed;
+                lastTime = now;
+                lastLoaded = loaded;
+              }
+              const elapsed = Math.max(0.05, (now - startedAt) / 1000);
+              const avgSpeed = smoothSpeed > 0 ? smoothSpeed : (loaded / elapsed);
+              const remaining = Math.max(0, total - loaded);
+              const etaSec = avgSpeed > 0 ? remaining / avgSpeed : Infinity;
+              const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+
+              if (typeof onProgress === "function") {
+                onProgress({ pct, loaded, total, speedBps: avgSpeed, etaSec });
+              }
+              if (bridgeStarted && (now - lastBridgeEmit >= 150 || loaded >= total)) {
+                lastBridgeEmit = now;
+                callAndroidBridge("onUploadProgress", String(bridgeId), String(bridgeFileName), Math.round(loaded), Math.round(total));
+              }
+            };
+
+            xhr.onload = () => {
+              if (xhr.status >= 200 && xhr.status < 300) resolve();
+              else reject(new Error(`Ошибка загрузки файла (${xhr.status}): ${xhr.responseText || "проверьте SQL-политики Storage"}`));
+            };
+            xhr.onabort = () => reject(new Error("Выгрузка отменена пользователем"));
+            xhr.onerror = () => reject(new Error("Сбой сети при загрузке файла"));
+            xhr.send(blob);
+          });
+
+          if (bridgeStarted) {
+            callAndroidBridge("onUploadFinished", String(bridgeId), true);
+          }
+          return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${encodedPath}`;
+        } catch (err) {
+          if (bridgeStarted) {
+            callAndroidBridge("onUploadFinished", String(bridgeId), false);
+          }
+          throw err;
+        }
       }
 
-      /* SHA-256 (WebCrypto + fallback) */
+      /* SHA-256 */
       async function sha256Hex(bytes) {
         if (window.crypto && crypto.subtle) {
           try {
@@ -1147,7 +1438,15 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
         }
       });
 
-      /* Load real catalog from Supabase */
+      /* Prevent accidental reload/navigation while uploading or downloading */
+      window.addEventListener("beforeunload", e => {
+        if (isPublishing || activeUploadState || activeDownloads.size > 0) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      /* Load real catalog from Supabase (guarded against form resets) */
       function normalizeApp(row) {
         const reviews = Array.isArray(row.salim_reviews)
           ? [...row.salim_reviews].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
@@ -1173,7 +1472,11 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
         };
       }
 
-      async function loadCatalog(silent = false) {
+      async function loadCatalog(silent = false, force = false) {
+        if (!force && isEditorLocked()) {
+          pendingCatalogRefresh = true;
+          return;
+        }
         if (!isConfigured) {
           $("configAlert").classList.add("show");
           $("catalogSub").textContent = "Требуется подключение Supabase";
@@ -1187,6 +1490,7 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
           if (cached) {
             try {
               apps = JSON.parse(cached) || [];
+              publishCatalogToShell();
               renderGrid();
             } catch (_) {}
           }
@@ -1196,8 +1500,13 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
           const res = await sbFetch("/rest/v1/salim_apps?select=*,salim_reviews(*),salim_bugs(*)&order=updated_at.desc");
           if (!res.ok) throw new Error("HTTP " + res.status);
           const rows = await res.json();
+          if (!force && isEditorLocked()) {
+            pendingCatalogRefresh = true;
+            return;
+          }
           apps = Array.isArray(rows) ? rows.map(normalizeApp) : [];
           localStorage.setItem(CACHE_APPS_KEY, JSON.stringify(apps));
+          publishCatalogToShell();
           $("catalogSub").textContent = apps.length
             ? `Доступно приложений: ${apps.length}`
             : "Прямое скачивание без регистрации";
@@ -1250,7 +1559,7 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
         tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
       }
 
-async function onAuthSubmit(e) {
+      async function onAuthSubmit(e) {
         e.preventDefault();
         const rawLogin = $("aEmail").value.trim().toLowerCase();
         const email = rawLogin.includes("@") ? rawLogin : `${rawLogin}@salimapk.com`;
@@ -1290,6 +1599,10 @@ async function onAuthSubmit(e) {
       }
 
       function logout() {
+        if (isPublishing) {
+          toast("Дождитесь завершения выгрузки файла");
+          return;
+        }
         saveSession(null);
         renderGrid();
         toast("Вы вышли из админки");
@@ -1319,6 +1632,9 @@ async function onAuthSubmit(e) {
 
         if (!$("fName").value.trim()) $("fName").value = name;
         $("fVer").value = version;
+        $("fVerCode").value = deriveVersionCode(version);
+        if (!$("fPackage").value.trim()) $("fPackage").value = derivePackageName($("fName").value.trim() || name);
+
         draft.fileName = file.name;
         draft.sizeMb = sizeMb;
 
@@ -1410,23 +1726,155 @@ async function onAuthSubmit(e) {
         });
       }
 
-      function setProgress(show, label = "", pct = 0) {
+      function updateUploadUI(show, info = {}) {
+        const { label = "", pct = 0, loaded = 0, total = 0, speedBps = 0, etaSec = Infinity } = info;
         $("uploadProg").classList.toggle("show", show);
-        $("progLabel").textContent = label;
-        $("progPct").textContent = pct + "%";
-        $("progFill").style.width = pct + "%";
+        $("btnMinimizeEditor").style.display = show ? "inline-flex" : "none";
+        if (show) {
+          $("progLabel").textContent = label;
+          $("progPct").textContent = `${pct}%`;
+          $("progFill").style.width = `${pct}%`;
+          $("progBytes").textContent = total > 0 ? `${formatBytes(loaded)} / ${formatBytes(total)}` : "Подготовка...";
+          $("progSpeed").textContent = formatSpeed(speedBps);
+          $("progEta").textContent = formatEta(etaSec);
+          $("btnSaveApp").textContent = total > 0
+            ? `Выгрузка ${pct}% · ${formatSpeed(speedBps)} · ${formatEta(etaSec)}`
+            : `${label} ${pct}%`;
+        }
+        renderTransferDock();
+      }
+
+      function minimizeEditor() {
+        if (!$("editorSheet").classList.contains("open")) return;
+        $("editorSheet").classList.add("minimized");
+        dockCollapsed = false;
+        renderTransferDock();
+      }
+
+      function restoreEditor() {
+        $("editorSheet").classList.remove("minimized");
+        renderTransferDock();
+      }
+
+      /* Floating Transfer Dock (Upload + Downloads, collapsible) */
+      function renderTransferDock() {
+        const dock = $("transferDock");
+        const items = [];
+
+        if (activeUploadState) {
+          items.push({
+            type: "upload",
+            id: activeUploadState.id,
+            title: activeUploadState.label || activeUploadState.fileName,
+            pct: activeUploadState.pct || 0,
+            loaded: activeUploadState.loaded || 0,
+            total: activeUploadState.total || 0,
+            speedBps: activeUploadState.speedBps || 0,
+            etaSec: activeUploadState.etaSec
+          });
+        }
+
+        activeDownloads.forEach(dl => {
+          items.push({
+            type: "download",
+            id: dl.appId,
+            title: `${dl.name} ${dl.version}`,
+            pct: dl.pct || 0,
+            loaded: dl.loaded || 0,
+            total: dl.total || 0,
+            speedBps: dl.speedBps || 0,
+            etaSec: dl.etaSec
+          });
+        });
+
+        const editorMinimized = $("editorSheet").classList.contains("open") && $("editorSheet").classList.contains("minimized");
+        const shouldShow = items.length > 0 && (activeDownloads.size > 0 || editorMinimized);
+
+        dock.classList.toggle("show", shouldShow);
+        if (!shouldShow) return;
+
+        dock.classList.toggle("collapsed", dockCollapsed);
+        $("tdToggleBtn").textContent = dockCollapsed ? "Развернуть" : "Свернуть";
+
+        const primary = items[0];
+        $("tdSummary").textContent = dockCollapsed
+          ? `${primary.type === "upload" ? "↑" : "↓"} ${primary.pct}% · ${formatSpeed(primary.speedBps)}`
+          : `Активных передач: ${items.length}`;
+
+        $("tdList").innerHTML = items.map(it => `
+          <div class="td-item">
+            <div class="td-item-top">
+              <span class="td-item-name">${it.type === "upload" ? "↑ " : "↓ "}${esc(it.title)}</span>
+              <span>${it.pct}%</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" style="width:${it.pct}%"></div></div>
+            <div class="td-item-meta">
+              <span>${it.total > 0 ? `${formatBytes(it.loaded)} / ${formatBytes(it.total)}` : formatBytes(it.loaded)}</span>
+              <span>${formatSpeed(it.speedBps)}</span>
+              <span>${formatEta(it.etaSec)}</span>
+            </div>
+            <div class="td-item-actions">
+              ${it.type === "upload" && editorMinimized ? `<button type="button" class="btn xs primary" data-dock-restore="upload">Открыть форму</button>` : ""}
+              <button type="button" class="btn xs danger" data-dock-cancel="${it.type}" data-dock-id="${esc(it.id)}">Отмена</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      /* Update single card / detail download progress without full DOM redraw */
+      function updateCardDownloadUI(appId) {
+        const dl = activeDownloads.get(appId);
+        const card = document.querySelector(`.card[data-app-id="${CSS.escape(appId)}"]`);
+        if (card) {
+          const btn = card.querySelector('[data-action="download"]');
+          const progWrap = card.querySelector(".card-dl-prog");
+          if (dl) {
+            if (btn) btn.textContent = `${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}`;
+            if (progWrap) {
+              progWrap.classList.add("show");
+              progWrap.querySelector(".cdl-bytes").textContent = dl.total > 0
+                ? `${formatBytes(dl.loaded)} / ${formatBytes(dl.total)}`
+                : formatBytes(dl.loaded);
+              progWrap.querySelector(".cdl-eta").textContent = `${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}`;
+              progWrap.querySelector(".prog-fill").style.width = `${dl.pct}%`;
+            }
+          } else {
+            const app = apps.find(a => a.id === appId);
+            const latest = (app && app.versions && app.versions[0]) || {};
+            if (btn) btn.textContent = safeHttpsUrl(latest.url) ? "Скачать APK" : "Открыть";
+            if (progWrap) progWrap.classList.remove("show");
+          }
+        }
+
+        if (activeDetailId === appId && $("detailSheet").classList.contains("open")) {
+          const dBtn = $("detailBody").querySelector('[data-dl-ver="0"]');
+          if (dBtn) {
+            const app = apps.find(a => a.id === appId);
+            const latest = (app && app.versions && app.versions[0]) || {};
+            dBtn.textContent = dl
+              ? `Скачивание ${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}`
+              : `Скачать APK (${latest.version || "v1.0"})`;
+          }
+        }
+
+        renderTransferDock();
       }
 
       /* Editor Modal */
       function openEditor(appId = "") {
         if (!isAdmin()) return;
+        if (isPublishing) {
+          restoreEditor();
+          toast("Идёт выгрузка текущего файла");
+          return;
+        }
         const existing = appId ? apps.find(a => a.id === appId) : null;
         $("editorForm").reset();
         $("editId").value = existing ? existing.id : "";
         $("editorTitle").textContent = existing ? `Обновить: ${existing.name}` : "Новое приложение";
         $("btnSaveApp").textContent = existing ? "Опубликовать обновление" : "Опубликовать на сайт";
         $("btnDeleteApp").style.display = existing ? "inline-flex" : "none";
-        setProgress(false);
+        updateUploadUI(false);
 
         const latest = existing && existing.versions && existing.versions[0] ? existing.versions[0] : {};
         draft = {
@@ -1445,6 +1893,8 @@ async function onAuthSubmit(e) {
         if (existing) {
           $("fName").value = existing.name || "";
           $("fVer").value = latest.version || "v1.0";
+          $("fVerCode").value = Number(latest.versionCode) || deriveVersionCode(latest.version);
+          $("fPackage").value = latest.packageName || derivePackageName(existing.name);
           $("fStatus").value = existing.status || "Стабильная";
           $("fMinSdk").value = existing.minSdk || "Android 8.0+";
           $("fArch").value = existing.arch || "arm64 / universal";
@@ -1457,7 +1907,21 @@ async function onAuthSubmit(e) {
         }
 
         updateEditorPreviews();
+        $("editorSheet").classList.remove("minimized");
         $("editorSheet").classList.add("open");
+      }
+
+      function closeEditorSafe() {
+        if (isPublishing) {
+          minimizeEditor();
+          toast("Выгрузка продолжается в фоне — окно свёрнуто");
+          return;
+        }
+        $("editorSheet").classList.remove("open", "minimized");
+        if (pendingCatalogRefresh) {
+          pendingCatalogRefresh = false;
+          loadCatalog(true, true);
+        }
       }
 
       async function onSaveApp(e) {
@@ -1468,6 +1932,8 @@ async function onAuthSubmit(e) {
         const existing = id ? apps.find(a => a.id === id) : null;
         const name = $("fName").value.trim();
         const version = $("fVer").value.trim() || "v1.0";
+        const versionCode = parseInt($("fVerCode").value, 10) || deriveVersionCode(version);
+        const packageName = $("fPackage").value.trim() || derivePackageName(name);
         const status = $("fStatus").value;
         const minSdk = $("fMinSdk").value.trim() || "Android 8.0+";
         const arch = $("fArch").value.trim() || "arm64 / universal";
@@ -1487,6 +1953,18 @@ async function onAuthSubmit(e) {
 
         isPublishing = true;
         $("btnSaveApp").disabled = true;
+        const uploadId = existing ? existing.id : ("upload_" + Date.now());
+        activeUploadState = {
+          id: uploadId,
+          fileName: draft.fileName || `${name}-${version}.apk`,
+          label: "Подготовка...",
+          pct: 0,
+          loaded: 0,
+          total: draft.apkFile ? draft.apkFile.size : 0,
+          speedBps: 0,
+          etaSec: Infinity,
+          xhr: null
+        };
 
         try {
           let iconUrl = existing ? (existing.icon || "") : "";
@@ -1494,31 +1972,50 @@ async function onAuthSubmit(e) {
           let shot2Url = existing ? (existing.shot2 || "") : "";
 
           if (draft.iconBlob) {
-            setProgress(true, "Загрузка иконки...", 15);
+            activeUploadState.label = "Загрузка иконки...";
+            updateUploadUI(true, { label: "Загрузка иконки...", pct: 10 });
             iconUrl = await uploadToStorage(makeSafeStoragePath("media", "icon.jpg", ".jpg"), draft.iconBlob, "image/jpeg");
           }
           if (draft.shot1Blob) {
-            setProgress(true, "Загрузка скриншота 1...", 35);
+            activeUploadState.label = "Загрузка скриншота 1...";
+            updateUploadUI(true, { label: "Загрузка скриншота 1...", pct: 20 });
             shot1Url = await uploadToStorage(makeSafeStoragePath("media", "shot1.jpg", ".jpg"), draft.shot1Blob, "image/jpeg");
           }
           if (draft.shot2Blob) {
-            setProgress(true, "Загрузка скриншота 2...", 55);
+            activeUploadState.label = "Загрузка скриншота 2...";
+            updateUploadUI(true, { label: "Загрузка скриншота 2...", pct: 30 });
             shot2Url = await uploadToStorage(makeSafeStoragePath("media", "shot2.jpg", ".jpg"), draft.shot2Blob, "image/jpeg");
           }
 
           let apkUrl = extUrl;
           if (draft.apkFile) {
-            setProgress(true, `Загрузка ${draft.fileName}...`, 0);
+            const label = `Выгрузка ${draft.fileName}`;
+            activeUploadState.label = label;
+            updateUploadUI(true, { label, pct: 0, loaded: 0, total: draft.apkFile.size });
             const path = makeSafeStoragePath("apks", draft.fileName, ".apk");
             apkUrl = await uploadToStorage(
               path,
               draft.apkFile,
               "application/vnd.android.package-archive",
-              pct => setProgress(true, `Загрузка ${draft.fileName}...`, pct)
+              {
+                bridgeId: uploadId,
+                bridgeFileName: draft.fileName,
+                onProgress: st => {
+                  if (!activeUploadState) return;
+                  activeUploadState.pct = st.pct;
+                  activeUploadState.loaded = st.loaded;
+                  activeUploadState.total = st.total;
+                  activeUploadState.speedBps = st.speedBps;
+                  activeUploadState.etaSec = st.etaSec;
+                  updateUploadUI(true, { label, ...st });
+                }
+              }
             );
           }
 
-          setProgress(true, "Публикация в каталог...", 100);
+          activeUploadState.label = "Публикация в каталог...";
+          updateUploadUI(true, { label: "Публикация в каталог...", pct: 100 });
+
           const today = new Date().toLocaleDateString("ru-RU");
           const prevVersions = existing && Array.isArray(existing.versions) ? [...existing.versions] : [];
           const prevLatest = prevVersions[0] || {};
@@ -1526,6 +2023,8 @@ async function onAuthSubmit(e) {
 
           const verEntry = {
             version,
+            versionCode,
+            packageName,
             date: today,
             size: draft.sizeMb || prevLatest.size || "",
             note,
@@ -1567,45 +2066,71 @@ async function onAuthSubmit(e) {
             throw new Error(`Ошибка сохранения (${res.status}): ${errText}`);
           }
 
-          closeSheets();
-          await loadCatalog(true);
+          isPublishing = false;
+          activeUploadState = null;
+          pendingCatalogRefresh = false;
+          $("editorSheet").classList.remove("open", "minimized");
+          updateUploadUI(false);
+          await loadCatalog(true, true);
           toast(existing ? `Обновление ${name} ${version} опубликовано!` : `${name} ${version} опубликовано на сайте!`);
         } catch (err) {
           toast(err.message || "Ошибка публикации");
         } finally {
           isPublishing = false;
+          activeUploadState = null;
           $("btnSaveApp").disabled = false;
-          setProgress(false);
+          $("btnSaveApp").textContent = existing ? "Опубликовать обновление" : "Опубликовать на сайт";
+          updateUploadUI(false);
         }
       }
 
       async function deleteCurrentApp() {
         const id = $("editId").value;
-        if (!isAdmin() || !id || !confirm("Удалить приложение с общего сайта?")) return;
+        if (!isAdmin() || isPublishing || !id || !confirm("Удалить приложение с общего сайта?")) return;
         try {
           const res = await sbFetch(`/rest/v1/salim_apps?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }, true);
           if (!res.ok) throw new Error("Ошибка удаления: " + res.status);
-          closeSheets();
-          await loadCatalog(true);
+          $("editorSheet").classList.remove("open", "minimized");
+          await loadCatalog(true, true);
           toast("Приложение удалено");
         } catch (err) {
           toast(err.message);
         }
       }
 
-      /* Real Global Download + Counter RPC */
+      function startDirectBrowserDownload(url, fileName) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      /* Real Global Download + Android Bridge + Exact Progress / Speed / ETA */
       async function triggerDownload(appId, verIndex = 0) {
         const app = apps.find(a => a.id === appId);
         if (!app) return;
         const ver = (app.versions || [])[verIndex];
         if (!ver) return;
-        const cleanUrl = safeHttpsUrl(ver.url);
-        if (!cleanUrl) {
+        const dlHref = buildDownloadUrl(app, ver);
+        if (!dlHref) {
           toast("Файл APK не привязан");
           return;
         }
 
-        // Инкрементируем общий счётчик в базе (не блокируя скачивание)
+        if (activeDownloads.has(appId)) {
+          dockCollapsed = false;
+          renderTransferDock();
+          toast("Скачивание уже выполняется");
+          return;
+        }
+
+        const version = ver.version || "v1.0";
+        const fileName = ver.fileName || `${app.name}-${version}.apk`;
+
+        // Инкремент общего счётчика скачиваний
         sbFetch("/rest/v1/rpc/increment_salim_download", {
           method: "POST",
           body: JSON.stringify({ target_app_id: app.id })
@@ -1614,26 +2139,98 @@ async function onAuthSubmit(e) {
             const nextCount = await r.json();
             if (typeof nextCount === "number") {
               app.downloads = nextCount;
-              renderGrid();
-              if (activeDetailId === app.id && $("detailSheet").classList.contains("open")) renderDetail();
+              if (!isEditorLocked() && activeDownloads.size === 0) {
+                renderGrid();
+                if (activeDetailId === app.id && $("detailSheet").classList.contains("open")) renderDetail();
+              }
             }
           }
         }).catch(() => {});
 
-        const fileName = ver.fileName || `${app.name}-${ver.version}.apk`;
-        const isSbStorage = cleanUrl.includes("/storage/v1/object/public/");
-        const dlHref = isSbStorage
-          ? `${cleanUrl}${cleanUrl.includes("?") ? "&" : "?"}download=${encodeURIComponent(fileName)}`
-          : cleanUrl;
+        // Уведомляем Android-оболочку о старте скачивания
+        const handledNatively = callAndroidBridge("onDownloadStarted", String(app.name || ""), String(version), String(dlHref));
+        if (handledNatively === true) {
+          toast(`Передано в загрузчик: ${app.name} ${version}`);
+          return;
+        }
 
-        const a = document.createElement("a");
-        a.href = dlHref;
-        a.download = fileName;
-        a.rel = "noopener";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        toast(`Загрузка ${app.name} ${ver.version}`);
+        // Скачивание через XHR для точного %, скорости и ETA
+        const xhr = new XMLHttpRequest();
+        const dlState = {
+          id: appId,
+          appId,
+          verIndex,
+          name: app.name,
+          version,
+          fileName,
+          pct: 0,
+          loaded: 0,
+          total: 0,
+          speedBps: 0,
+          etaSec: Infinity,
+          xhr
+        };
+        activeDownloads.set(appId, dlState);
+        updateCardDownloadUI(appId);
+
+        const startedAt = performance.now();
+        let lastTime = startedAt;
+        let lastLoaded = 0;
+        let smoothSpeed = 0;
+
+        xhr.open("GET", dlHref, true);
+        xhr.responseType = "blob";
+
+        xhr.onprogress = ev => {
+          const loaded = ev.loaded || 0;
+          const total = ev.lengthComputable ? ev.total : 0;
+          const now = performance.now();
+          const dt = (now - lastTime) / 1000;
+          if (dt >= 0.2 || (total > 0 && loaded >= total)) {
+            const inst = dt > 0 ? (loaded - lastLoaded) / dt : 0;
+            smoothSpeed = smoothSpeed > 0 ? (smoothSpeed * 0.65 + inst * 0.35) : inst;
+            lastTime = now;
+            lastLoaded = loaded;
+          }
+          const elapsed = Math.max(0.05, (now - startedAt) / 1000);
+          const speed = smoothSpeed > 0 ? smoothSpeed : (loaded / elapsed);
+          dlState.loaded = loaded;
+          dlState.total = total;
+          dlState.speedBps = speed;
+          dlState.pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+          dlState.etaSec = total > 0 && speed > 0 ? Math.max(0, total - loaded) / speed : Infinity;
+          updateCardDownloadUI(appId);
+        };
+
+        xhr.onload = () => {
+          activeDownloads.delete(appId);
+          updateCardDownloadUI(appId);
+          if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
+            const blobUrl = URL.createObjectURL(xhr.response);
+            startDirectBrowserDownload(blobUrl, fileName);
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+            toast(`Скачано: ${app.name} ${version}`);
+          } else {
+            startDirectBrowserDownload(dlHref, fileName);
+            toast(`Загрузка ${app.name} ${version}`);
+          }
+        };
+
+        xhr.onabort = () => {
+          activeDownloads.delete(appId);
+          updateCardDownloadUI(appId);
+          toast("Скачивание отменено");
+        };
+
+        xhr.onerror = () => {
+          // Фоллбэк при CORS на внешнем хостинге (например, GitHub Releases)
+          activeDownloads.delete(appId);
+          updateCardDownloadUI(appId);
+          startDirectBrowserDownload(dlHref, fileName);
+          toast(`Загрузка ${app.name} ${version}`);
+        };
+
+        xhr.send();
       }
 
       async function shareItem(title, text, url) {
@@ -1713,6 +2310,7 @@ async function onAuthSubmit(e) {
           const s1 = safeHttpsUrl(a.shot1);
           const s2 = safeHttpsUrl(a.shot2);
           const hasDl = !!safeHttpsUrl(latest.url);
+          const dl = activeDownloads.get(a.id);
 
           return `
             <article class="card" style="animation-delay:${Math.min(idx * 40, 240)}ms" data-app-id="${esc(a.id)}">
@@ -1745,9 +2343,17 @@ async function onAuthSubmit(e) {
                 </div>
               </div>
 
+              <div class="card-dl-prog ${dl ? "show" : ""}">
+                <div class="card-dl-meta">
+                  <span class="cdl-bytes">${dl ? (dl.total > 0 ? `${formatBytes(dl.loaded)} / ${formatBytes(dl.total)}` : formatBytes(dl.loaded)) : ""}</span>
+                  <span class="cdl-eta">${dl ? `${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}` : ""}</span>
+                </div>
+                <div class="prog-track"><div class="prog-fill" style="width:${dl ? dl.pct : 0}%"></div></div>
+              </div>
+
               <div class="card-actions">
                 <button class="btn ${hasDl ? "primary" : ""} dl-main" data-action="download">
-                  ${hasDl ? "Скачать APK" : "Открыть"}
+                  ${dl ? `${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}` : (hasDl ? "Скачать APK" : "Открыть")}
                 </button>
                 <button class="btn" data-action="detail">Отзывы</button>
                 <button class="btn icon-only" data-action="share" title="Поделиться">↗</button>
@@ -1779,6 +2385,7 @@ async function onAuthSubmit(e) {
         const initial = esc((app.name || "A").trim().charAt(0).toUpperCase());
         const s1 = safeHttpsUrl(app.shot1);
         const s2 = safeHttpsUrl(app.shot2);
+        const dl = activeDownloads.get(app.id);
 
         let tabContent = "";
 
@@ -1800,7 +2407,8 @@ async function onAuthSubmit(e) {
             <div class="info-box">
               <div style="font-weight:700;margin-bottom:4px;">Совместимость и проверка</div>
               <div style="font-size:13px;color:var(--muted);">
-                Система: <b>${esc(app.minSdk)}</b> · Архитектура: <b>${esc(app.arch)}</b>
+                Система: <b>${esc(app.minSdk)}</b> · Архитектура: <b>${esc(app.arch)}</b><br/>
+                Package: <b>${esc(latest.packageName || derivePackageName(app.name))}</b> · Code: <b>${esc(Number(latest.versionCode) || deriveVersionCode(latest.version))}</b>
               </div>
               ${latest.sha256 ? `<div class="sha-line selectable" data-copy-sha="${esc(latest.sha256)}" title="Нажмите, чтобы скопировать">SHA-256: ${esc(latest.sha256)}</div>` : ""}
             </div>
@@ -1942,7 +2550,9 @@ async function onAuthSubmit(e) {
           </div>
 
           <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <button class="btn primary block" style="flex:1;" data-dl-ver="0">Скачать APK (${esc(latest.version || "v1.0")})</button>
+            <button class="btn primary block" style="flex:1;" data-dl-ver="0">
+              ${dl ? `Скачивание ${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}` : `Скачать APK (${esc(latest.version || "v1.0")})`}
+            </button>
             <button class="btn" id="detailShareBtn">Поделиться</button>
             ${isAdmin() ? `<button class="btn" id="detailEditBtn">Обновить</button>` : ""}
           </div>
@@ -1965,7 +2575,15 @@ async function onAuthSubmit(e) {
       }
 
       function closeSheets() {
-        document.querySelectorAll(".sheet-bg").forEach(s => s.classList.remove("open"));
+        $("authSheet").classList.remove("open");
+        $("detailSheet").classList.remove("open");
+        if (!isPublishing) {
+          $("editorSheet").classList.remove("open", "minimized");
+          if (pendingCatalogRefresh) {
+            pendingCatalogRefresh = false;
+            loadCatalog(true, true);
+          }
+        }
       }
 
       /* Event Bindings */
@@ -1975,6 +2593,37 @@ async function onAuthSubmit(e) {
       $("btnAddNew").addEventListener("click", () => openEditor(""));
       $("btnLogout").addEventListener("click", logout);
       $("btnDeleteApp").addEventListener("click", deleteCurrentApp);
+      $("btnCloseEditor").addEventListener("click", closeEditorSafe);
+      $("btnMinimizeEditor").addEventListener("click", minimizeEditor);
+      $("btnMinimizeUpload").addEventListener("click", minimizeEditor);
+      $("btnCancelUpload").addEventListener("click", () => {
+        if (activeUploadState && activeUploadState.xhr) {
+          activeUploadState.xhr.abort();
+        }
+      });
+
+      $("tdToggleBtn").addEventListener("click", () => {
+        dockCollapsed = !dockCollapsed;
+        renderTransferDock();
+      });
+
+      $("transferDock").addEventListener("click", e => {
+        if (e.target.closest("[data-dock-restore='upload']")) {
+          restoreEditor();
+          return;
+        }
+        const cancelBtn = e.target.closest("[data-dock-cancel]");
+        if (cancelBtn) {
+          const type = cancelBtn.dataset.dockCancel;
+          const id = cancelBtn.dataset.dockId;
+          if (type === "upload" && activeUploadState && activeUploadState.xhr) {
+            activeUploadState.xhr.abort();
+          } else if (type === "download") {
+            const dl = activeDownloads.get(id);
+            if (dl && dl.xhr) dl.xhr.abort();
+          }
+        }
+      });
 
       $("authForm").addEventListener("submit", onAuthSubmit);
       $("editorForm").addEventListener("submit", onSaveApp);
@@ -2025,7 +2674,7 @@ async function onAuthSubmit(e) {
       });
 
       $("detailBody").addEventListener("click", async e => {
-        if (e.target.closest("[data-close]")) { closeSheets(); return; }
+        if (e.target.closest("[data-close]")) { $("detailSheet").classList.remove("open"); return; }
         const app = apps.find(a => a.id === activeDetailId);
         if (!app) return;
 
@@ -2040,7 +2689,7 @@ async function onAuthSubmit(e) {
           shareItem(`${app.name} — Salim APK`, app.description || "", url);
           return;
         }
-        if (e.target.id === "detailEditBtn") { closeSheets(); openEditor(app.id); return; }
+        if (e.target.id === "detailEditBtn") { $("detailSheet").classList.remove("open"); openEditor(app.id); return; }
 
         const shotEl = e.target.closest("[data-detail-shot]");
         if (shotEl) {
@@ -2070,7 +2719,7 @@ async function onAuthSubmit(e) {
           const delRev = e.target.closest("[data-del-rev]");
           if (delRev) {
             await sbFetch(`/rest/v1/salim_reviews?id=eq.${encodeURIComponent(delRev.dataset.delRev)}`, { method: "DELETE" }, true);
-            await loadCatalog(true);
+            await loadCatalog(true, true);
             toast("Отзыв удалён");
             return;
           }
@@ -2084,7 +2733,7 @@ async function onAuthSubmit(e) {
               method: "PATCH",
               body: JSON.stringify({ reply: txt.trim() })
             }, true);
-            await loadCatalog(true);
+            await loadCatalog(true, true);
             toast("Ответ сохранён");
             return;
           }
@@ -2098,7 +2747,7 @@ async function onAuthSubmit(e) {
               method: "PATCH",
               body: JSON.stringify({ status: nextStatus })
             }, true);
-            await loadCatalog(true);
+            await loadCatalog(true, true);
             toast(`Статус: ${nextStatus}`);
             return;
           }
@@ -2112,14 +2761,14 @@ async function onAuthSubmit(e) {
               method: "PATCH",
               body: JSON.stringify({ reply: txt.trim() })
             }, true);
-            await loadCatalog(true);
+            await loadCatalog(true, true);
             toast("Ответ сохранён");
             return;
           }
           const delBug = e.target.closest("[data-del-bug]");
           if (delBug) {
             await sbFetch(`/rest/v1/salim_bugs?id=eq.${encodeURIComponent(delBug.dataset.delBug)}`, { method: "DELETE" }, true);
-            await loadCatalog(true);
+            await loadCatalog(true, true);
             toast("Баг-репорт удалён");
           }
         } catch (err) {
@@ -2145,7 +2794,7 @@ async function onAuthSubmit(e) {
               body: JSON.stringify({ app_id: app.id, author, stars: draftRating, body, reply: "" })
             });
             if (!res.ok) throw new Error("Не удалось отправить отзыв (" + res.status + ")");
-            await loadCatalog(true);
+            await loadCatalog(true, true);
             toast("Отзыв опубликован для всех!");
           } catch (err) {
             toast(err.message);
@@ -2177,7 +2826,7 @@ async function onAuthSubmit(e) {
               })
             });
             if (!res.ok) throw new Error("Не удалось отправить баг-репорт (" + res.status + ")");
-            await loadCatalog(true);
+            await loadCatalog(true, true);
             toast("Баг-репорт отправлен!");
           } catch (err) {
             toast(err.message);
@@ -2187,10 +2836,18 @@ async function onAuthSubmit(e) {
         }
       });
 
-      document.querySelectorAll(".sheet-bg").forEach(bg => {
-        bg.addEventListener("click", e => {
-          if (e.target === bg || e.target.closest("[data-close]")) closeSheets();
-        });
+      /* Sheet backdrops: editorSheet never resets/closes while open/uploading on accidental tap */
+      $("authSheet").addEventListener("click", e => {
+        if (e.target === $("authSheet") || e.target.closest("[data-close]")) $("authSheet").classList.remove("open");
+      });
+      $("detailSheet").addEventListener("click", e => {
+        if (e.target === $("detailSheet") || e.target.closest("[data-close]")) $("detailSheet").classList.remove("open");
+      });
+      $("editorSheet").addEventListener("click", e => {
+        if (e.target === $("editorSheet") && isPublishing) {
+          minimizeEditor();
+          toast("Выгрузка свёрнута — форма сохранена");
+        }
       });
 
       $("viewer").addEventListener("click", e => {
@@ -2206,13 +2863,14 @@ async function onAuthSubmit(e) {
       });
 
       function checkHash() {
+        if (isEditorLocked()) return;
         const id = decodeURIComponent(location.hash.replace(/^#/, ""));
         if (id && apps.some(a => a.id === id)) openDetail(id, "overview");
       }
 
       initTheme();
       syncAdminUI();
-      loadCatalog().then(checkHash);
+      loadCatalog(false, true).then(checkHash);
     })();
   </script>
 </body>
