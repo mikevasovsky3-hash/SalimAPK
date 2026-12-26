@@ -1542,6 +1542,7 @@
       <span class="in-app-admin-title">Режим администратора</span>
       <div class="in-app-admin-actions">
         <button type="button" class="btn primary xs" id="btnAddNewInApp">+ Добавить</button>
+        <button type="button" class="btn xs" id="btnEditStoreInApp">Витрина</button>
         <button type="button" class="btn danger xs" id="btnLogoutInApp">Выйти</button>
       </div>
     </div>
@@ -2791,11 +2792,34 @@
               const v = window.SalimAPKStore.getVersion();
               if (v) return String(v).trim();
             }
+            if (typeof window.SalimAPKStore.getStoreVersion === "function") {
+              const v = window.SalimAPKStore.getStoreVersion();
+              if (v) return String(v).trim();
+            }
             if (typeof window.SalimAPKStore.appVersion === "string" && window.SalimAPKStore.appVersion.trim()) {
               return window.SalimAPKStore.appVersion.trim();
             }
+            if (typeof window.SalimAPKStore.versionName === "string" && window.SalimAPKStore.versionName.trim()) {
+              return window.SalimAPKStore.versionName.trim();
+            }
           }
         } catch (_) {}
+
+        // Пробуем получить реальную установленную версию самой витрины из PackageManager (installedAppsIndex)
+        if (installedAppsIndex.length) {
+          const selfApp =
+            (storeRelease ? matchInstalledApp(storeRelease) : null) ||
+            installedAppsIndex.find(item =>
+              item.packageKey === "com.salimapk.store" ||
+              item.packageKey.includes("salimapk") ||
+              item.nameKeys.has("salimapk")
+            );
+          if (selfApp) {
+            const v = selfApp.cleanVersionName || selfApp.versionName;
+            if (v) return String(v).trim();
+          }
+        }
+
         const m = navigator.userAgent.match(/SalimAPKApp\/([^\s;)]+)/i);
         return m ? m[1].trim() : "";
       }
@@ -2859,9 +2883,9 @@
           banner.classList.remove("show");
         }
 
-        /* 2. Закреплённый виджет «Скачать SalimAPK» сбоку */
+        /* 2. Закреплённый виджет «Скачать / Обновить SalimAPK» */
         if (!meta) {
-          if (isAdmin()) {
+          if (isAdmin() && !insideApp) {
             widget.classList.add("show");
             widget.innerHTML = `
               <div class="sw-logo">SA</div>
@@ -2880,21 +2904,42 @@
           return;
         }
 
-        const installedVer = getInstalledSalimAppVersion();
-        const hasNewerForApp = insideApp && installedVer && compareVersions(meta.version, installedVer) > 0;
         const subText = [meta.versionTag, meta.size].filter(Boolean).join(" · ");
 
-        let mainControlHtml = "";
+        // Внутри приложения: показываем виджет ТОЛЬКО если на сайте версия строго новее установленной.
+        // Если уже установлена актуальная (или новее) версия — полностью убираем виджет снизу.
         if (insideApp) {
-          if (hasNewerForApp) {
-            mainControlHtml = `<button type="button" class="btn primary xs" data-store-action="download">Обновить до ${esc(meta.versionTag)}</button>`;
-          } else {
-            mainControlHtml = `<span class="sw-status-pill">Установлено</span>`;
+          const installedVer = getInstalledSalimAppVersion();
+          const hasNewerForApp =
+            Boolean(installedVer) &&
+            compareInstalledWithRemoteVersion(installedVer, meta.version) === -1;
+
+          if (!hasNewerForApp) {
+            widget.classList.remove("show");
+            widget.innerHTML = "";
+            return;
           }
-        } else {
-          mainControlHtml = `<button type="button" class="btn primary xs" data-store-action="download">Скачать SalimAPK</button>`;
+
+          const diffMeta = [
+            `${formatVersionBadgeTag(installedVer)} → ${meta.versionTag}`,
+            meta.size
+          ].filter(Boolean).join(" · ");
+
+          widget.classList.add("show");
+          widget.innerHTML = `
+            <div class="sw-logo">SA</div>
+            <div class="sw-info">
+              <div class="sw-name">SalimAPK</div>
+              <div class="sw-meta">${esc(diffMeta)}</div>
+            </div>
+            <div class="sw-actions">
+              <button type="button" class="btn primary xs" data-store-action="download">Обновить до ${esc(meta.versionTag)}</button>
+            </div>
+          `;
+          return;
         }
 
+        // В обычном браузере: предлагаем скачать и установить SalimAPK
         widget.classList.add("show");
         widget.innerHTML = `
           <div class="sw-logo">SA</div>
@@ -2903,7 +2948,7 @@
             <div class="sw-meta">${esc(subText)}</div>
           </div>
           <div class="sw-actions">
-            ${mainControlHtml}
+            <button type="button" class="btn primary xs" data-store-action="download">Скачать SalimAPK</button>
             ${isAdmin() ? `<button type="button" class="btn xs" data-store-action="edit" title="Обновить APK витрины">Обн.</button>` : ""}
           </div>
         `;
@@ -4786,6 +4831,7 @@
       $("btnAddNew").addEventListener("click", () => openEditor("", "app"));
       $("btnLogout").addEventListener("click", logout);
       $("btnAddNewInApp").addEventListener("click", () => openEditor("", "app"));
+      $("btnEditStoreInApp").addEventListener("click", () => openEditor("", "store"));
       $("btnLogoutInApp").addEventListener("click", logout);
       $("btnDeleteApp").addEventListener("click", deleteCurrentApp);
       $("btnCloseEditor").addEventListener("click", closeEditorSafe);
