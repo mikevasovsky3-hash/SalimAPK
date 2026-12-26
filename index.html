@@ -785,13 +785,13 @@
         <h2>Вход администратора</h2>
         <button class="btn" data-close>Закрыть</button>
       </div>
-      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
-        Введите email и пароль вашего аккаунта Supabase (Authentication → Users).
+<p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
+        Введите логин и пароль администратора.
       </p>
       <form id="authForm">
         <div class="group">
-<div class="row-inp">
-            <label for="aEmail">Логин или Email администратора</label>
+          <div class="row-inp">
+            <label for="aEmail">Логин администратора</label>
             <input id="aEmail" type="text" required autocomplete="username" />
           </div>
           <div class="row-inp">
@@ -1252,8 +1252,8 @@ const SUPABASE_URL      = "https://gpmdbfrjjwaoazmlmkpw.supabase.co";
 
 async function onAuthSubmit(e) {
         e.preventDefault();
-        const rawLogin = $("aEmail").value.trim();
-        const email = rawLogin.includes("@") ? rawLogin : `${rawLogin}@salim.apk`;
+        const rawLogin = $("aEmail").value.trim().toLowerCase();
+        const email = rawLogin.includes("@") ? rawLogin : `${rawLogin}@salimapk.com`;
         const password = $("aPass").value;
         const btn = $("authSubmitBtn");
         btn.disabled = true;
@@ -1269,7 +1269,7 @@ async function onAuthSubmit(e) {
           });
           const data = await res.json();
           if (!res.ok || !data.access_token) {
-            toast("Неверный email или пароль");
+            toast(data.error_description || data.msg || "Неверный логин или пароль");
             return;
           }
           saveSession({
