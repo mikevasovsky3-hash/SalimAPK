@@ -261,20 +261,25 @@
     /* Баннер установки приложения в обычном браузере */
     .install-banner {
       display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 10px;
       margin-bottom: 14px;
       padding: 12px 14px;
       border-radius: 18px;
-      background: linear-gradient(135deg, rgba(10, 132, 255, 0.18), rgba(48, 209, 88, 0.12));
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.16), rgba(48, 209, 88, 0.11));
       box-shadow: var(--shadow), inset 0 0 0 0.5px rgba(90, 200, 250, 0.35);
       backdrop-filter: var(--glass);
       -webkit-backdrop-filter: var(--glass);
       animation: riseIn 0.32s var(--spring) both;
     }
     .install-banner.show { display: flex; }
+    .ib-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
     .ib-left {
       display: flex;
       align-items: center;
@@ -295,38 +300,102 @@
       flex-shrink: 0;
       box-shadow: 0 6px 16px rgba(10, 132, 255, 0.35);
     }
-    .ib-text { min-width: 0; }
+    .ib-text { min-width: 0; flex: 1; }
     .ib-title {
       font-size: 14px;
       font-weight: 700;
       line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ib-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
     }
     .ib-meta {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 2px;
+      white-space: nowrap;
     }
+    .ib-notes-toggle {
+      display: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-2);
+      cursor: pointer;
+    }
+    .ib-notes-toggle.show { display: inline-flex; align-items: center; gap: 3px; }
     .ib-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
+    .ib-actions .btn {
+      padding: 8px 13px;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
     .ib-close {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 999px;
       border: none;
       background: var(--card-2);
       color: var(--muted);
-      font-size: 18px;
+      font-size: 17px;
       line-height: 1;
       cursor: pointer;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
       box-shadow: inset 0 0 0 0.5px var(--sep);
     }
     .ib-close:hover { color: var(--text); }
+    .ib-notes-box {
+      display: none;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: inset 0 0 0 0.5px var(--sep);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .ib-notes-box.open { display: block; }
+    @media (max-width: 440px) {
+      .ib-main {
+        flex-wrap: wrap;
+        position: relative;
+        padding-right: 34px;
+      }
+      .ib-close {
+        position: absolute;
+        top: 0;
+        right: 0;
+      }
+      .ib-actions {
+        width: 100%;
+        margin-top: 2px;
+      }
+      .ib-actions .btn {
+        width: 100%;
+        border-radius: 12px;
+        padding: 9px 14px;
+      }
+    }
 
     /* Закреплённый боковой виджет «Скачать SalimAPK» */
     .store-widget {
@@ -1213,15 +1282,63 @@
       cursor: pointer;
     }
 
+    /* Сворачиваемые длинные тексты внутри карточки подробностей */
+    .collapsible-wrap {
+      min-width: 0;
+    }
+    .collapsible-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .collapsible-text.clamp-2,
+    .collapsible-text.clamp-3,
+    .collapsible-text.clamp-4 {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .collapsible-text.clamp-2 { -webkit-line-clamp: 2; }
+    .collapsible-text.clamp-3 { -webkit-line-clamp: 3; }
+    .collapsible-text.clamp-4 { -webkit-line-clamp: 4; }
+    .collapsible-text.expanded {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+    .text-toggle-btn {
+      display: none;
+      margin-top: 5px;
+      padding: 2px 0;
+      border: none;
+      background: transparent;
+      color: var(--accent-2);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .text-toggle-btn.show {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
     .ver-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
       padding: 10px 0;
       border-top: 0.5px solid var(--sep);
     }
     .ver-row:first-child { border-top: none; padding-top: 0; }
+    .ver-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .ver-row .btn {
+      flex-shrink: 0;
+    }
 
     .rating-summary {
       display: grid;
@@ -1549,17 +1666,23 @@
 
     <!-- Баннер установки SalimAPK для посетителей из обычного браузера -->
     <div class="install-banner" id="installBanner" role="region" aria-label="Установить приложение SalimAPK">
-      <div class="ib-left">
-        <div class="ib-logo">SA</div>
-        <div class="ib-text">
-          <div class="ib-title">Установите приложение SalimAPK — удобнее и быстрее</div>
-          <div class="ib-meta" id="ibMeta"></div>
+      <div class="ib-main">
+        <div class="ib-left">
+          <div class="ib-logo">SA</div>
+          <div class="ib-text">
+            <div class="ib-title">Приложение SalimAPK</div>
+            <div class="ib-meta-row">
+              <span class="ib-meta" id="ibMeta"></span>
+              <button type="button" class="ib-notes-toggle" id="ibNotesToggle" aria-expanded="false">Что нового ▾</button>
+            </div>
+          </div>
+        </div>
+        <div class="ib-actions">
+          <button type="button" class="btn primary" id="ibDownloadBtn">Скачать APK</button>
+          <button type="button" class="ib-close" id="ibCloseBtn" aria-label="Закрыть">×</button>
         </div>
       </div>
-      <div class="ib-actions">
-        <button type="button" class="btn primary" id="ibDownloadBtn">Скачать APK</button>
-        <button type="button" class="ib-close" id="ibCloseBtn" aria-label="Закрыть">×</button>
-      </div>
+      <div class="ib-notes-box" id="ibNotesBox"></div>
     </div>
 
     <div class="toolbar">
@@ -2430,14 +2553,12 @@
         const name = String(payload.appName || payload.name || "").trim();
         const pkg = String(payload.packageName || "").trim().toLowerCase();
 
-        // 1. По совпадению URL с уже запущенной нативной загрузкой
         if (url) {
           for (const [id, entry] of nativeDownloads.entries()) {
             if (entry.url && entry.url === url) return id;
           }
         }
 
-        // 2. Проверка, не витрина ли это SalimAPK
         const storeMeta = getStoreReleaseMeta();
         if (
           (storeMeta && url && storeMeta.url === url) ||
@@ -2447,7 +2568,6 @@
           return STORE_NATIVE_KEY;
         }
 
-        // 3. По совпадению URL или packageName или имени с каталогом
         for (let i = 0; i < apps.length; i++) {
           const app = apps[i];
           const latest = (app.versions || [])[0] || {};
@@ -2536,7 +2656,6 @@
         const isLarge = mode === "large";
         const btnCls = mode === "list" ? "list-dl-btn" : "dl-main";
 
-        // 1. Активное нативное скачивание / установка внутри Android-приложения
         if (nativeDl) {
           if (nativeDl.state === "installing") {
             return `<button class="btn primary ${btnCls}" disabled>Установка...</button>`;
@@ -2550,7 +2669,6 @@
           return `<button class="btn primary ${btnCls}" data-action="download">${pctText}</button>`;
         }
 
-        // 2. Активное браузерное скачивание (XHR)
         if (dl) {
           const dlText = isLarge
             ? `${dl.pct}% · ${formatSpeed(dl.speedBps)} · ${formatEta(dl.etaSec)}`
@@ -2558,7 +2676,6 @@
           return `<button class="btn primary ${btnCls}" data-action="download">${dlText}</button>`;
         }
 
-        // 3. Обычные состояния установки
         if (state.status === "installed" && state.matched) {
           return `
             <button class="btn green ${btnCls}" data-action="open" data-package-name="${esc(state.matched.packageName)}">
@@ -2656,7 +2773,6 @@
       function refreshInstalledAppsAndControls(event = null) {
         fetchInstalledApps(event);
 
-        // Если приложение уже установилось / обновилось до актуальной версии — снимаем статус нативной загрузки
         apps.forEach(app => {
           const nativeDl = nativeDownloads.get(app.id);
           if (nativeDl) {
@@ -2890,8 +3006,21 @@
           if (showBanner) {
             const parts = [meta.versionTag];
             if (meta.size) parts.push(meta.size);
-            if (meta.note) parts.push(meta.note);
             $("ibMeta").textContent = parts.join(" · ");
+
+            const noteText = String(meta.note || "").trim();
+            const toggleBtn = $("ibNotesToggle");
+            const notesBox = $("ibNotesBox");
+            if (noteText) {
+              toggleBtn.classList.add("show");
+              notesBox.textContent = noteText;
+            } else {
+              toggleBtn.classList.remove("show");
+              notesBox.classList.remove("open");
+              notesBox.textContent = "";
+              toggleBtn.setAttribute("aria-expanded", "false");
+              toggleBtn.textContent = "Что нового ▾";
+            }
           }
         } else {
           banner.classList.remove("show");
@@ -4515,6 +4644,34 @@
         `;
       }
 
+      function renderCollapsibleTextHtml(text, clampClass = "clamp-4", extraClass = "", extraStyle = "") {
+        return `
+          <div class="collapsible-wrap">
+            <div class="collapsible-text ${clampClass}${extraClass ? " " + extraClass : ""}"${extraStyle ? ` style="${extraStyle}"` : ""}>${esc(text)}</div>
+            <button type="button" class="text-toggle-btn" data-toggle-collapse aria-expanded="false">Подробнее ▾</button>
+          </div>
+        `;
+      }
+
+      function syncCollapsibleTexts(root) {
+        if (!root) return;
+        root.querySelectorAll(".collapsible-wrap").forEach(wrap => {
+          const textEl = wrap.querySelector(".collapsible-text");
+          const btn = wrap.querySelector(".text-toggle-btn");
+          if (!textEl || !btn) return;
+          if (textEl.classList.contains("expanded")) {
+            btn.classList.add("show");
+            btn.textContent = "Свернуть ▴";
+            btn.setAttribute("aria-expanded", "true");
+          } else {
+            const overflows = textEl.scrollHeight > textEl.clientHeight + 2;
+            btn.classList.toggle("show", overflows);
+            btn.textContent = "Подробнее ▾";
+            btn.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+
       function renderGrid() {
         fetchInstalledApps();
 
@@ -4675,8 +4832,8 @@
         activeDetailTab = tab;
         draftRating = 5;
         const wasOpen = $("detailSheet").classList.contains("open");
-        renderDetail();
         $("detailSheet").classList.add("open");
+        renderDetail();
         if (!wasOpen && !detailHistoryPushed) {
           try {
             history.pushState({ ...(history.state || {}), salimModal: "detail" }, "", location.href);
@@ -4727,8 +4884,8 @@
           tabContent = `
             <div class="info-box">
               <div style="font-weight:700;margin-bottom:4px;">Описание</div>
-              <div style="color:var(--muted);white-space:pre-wrap;">${esc(app.description || "Нет описания.")}</div>
-              ${latest.note ? `<div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--sep);"><strong>Что нового (${esc(latest.version)}):</strong><div style="color:var(--muted);margin-top:3px;white-space:pre-wrap;">${esc(latest.note)}</div></div>` : ""}
+              ${renderCollapsibleTextHtml(app.description || "Нет описания.", "clamp-4", "", "color:var(--muted);")}
+              ${latest.note ? `<div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--sep);"><strong>Что нового (${esc(latest.version)}):</strong>${renderCollapsibleTextHtml(latest.note, "clamp-3", "", "color:var(--muted);margin-top:3px;")}</div>` : ""}
             </div>
 
             ${(s1 || s2) ? `
@@ -4751,9 +4908,9 @@
               <div style="font-weight:700;margin-bottom:8px;">История версий (${versions.length})</div>
               ${versions.map((v, i) => `
                 <div class="ver-row">
-                  <div>
+                  <div class="ver-row-info">
                     <div><strong>${esc(v.version)}</strong> <span style="font-size:12px;color:var(--muted);">${esc(v.date || "")} ${v.size ? "· " + esc(v.size) : ""}</span></div>
-                    ${v.note ? `<div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${esc(v.note)}</div>` : ""}
+                    ${v.note ? renderCollapsibleTextHtml(v.note, "clamp-2", "", "font-size:12.5px;color:var(--muted);margin-top:2px;") : ""}
                   </div>
                   <button class="btn ${i === 0 ? "primary" : ""}" data-dl-ver="${i}">Скачать</button>
                 </div>
@@ -4808,7 +4965,7 @@
                   <span style="color:#ffb800;font-weight:700;">${"★".repeat(Number(r.stars) || 5)}</span>
                   <span style="font-size:11.5px;color:var(--muted);margin-left:auto;">${esc(formatDateRu(r.created_at))}</span>
                 </div>
-                <p class="feed-text">${esc(r.body || "")}</p>
+                ${renderCollapsibleTextHtml(r.body || "", "clamp-4", "feed-text")}
                 ${r.reply ? `<div class="author-reply"><strong>Ответ автора:</strong> ${esc(r.reply)}</div>` : ""}
                 ${isAdmin() ? `
                   <div style="display:flex;gap:8px;margin-top:8px;">
@@ -4857,7 +5014,7 @@
                   <span style="font-size:11.5px;color:var(--muted);margin-left:auto;">${esc(formatDateRu(b.created_at))}</span>
                 </div>
                 <div style="font-size:12px;color:var(--muted);margin-bottom:5px;">Устройство: <b>${esc(b.device || "Не указано")}</b></div>
-                <p class="feed-text">${esc(b.description || "")}</p>
+                ${renderCollapsibleTextHtml(b.description || "", "clamp-4", "feed-text")}
                 ${b.reply ? `<div class="author-reply"><strong>Ответ автора:</strong> ${esc(b.reply)}</div>` : ""}
                 ${isAdmin() ? `
                   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
@@ -4906,6 +5063,8 @@
 
           <div>${tabContent}</div>
         `;
+
+        requestAnimationFrame(() => syncCollapsibleTexts($("detailBody")));
       }
 
       function closeSheets() {
@@ -4950,6 +5109,13 @@
         const meta = getStoreReleaseMeta();
         if (meta) localStorage.setItem(BANNER_DISMISSED_KEY, meta.version);
         $("installBanner").classList.remove("show");
+      });
+      $("ibNotesToggle").addEventListener("click", () => {
+        const box = $("ibNotesBox");
+        const btn = $("ibNotesToggle");
+        const opened = box.classList.toggle("open");
+        btn.setAttribute("aria-expanded", opened ? "true" : "false");
+        btn.textContent = opened ? "Скрыть ▴" : "Что нового ▾";
       });
 
       $("storeWidget").addEventListener("click", e => {
@@ -5062,6 +5228,19 @@
 
       $("detailBody").addEventListener("click", async e => {
         if (e.target.closest("[data-close]")) { closeDetail(false); return; }
+
+        const toggleCollapseBtn = e.target.closest("[data-toggle-collapse]");
+        if (toggleCollapseBtn) {
+          const wrap = toggleCollapseBtn.closest(".collapsible-wrap");
+          const textEl = wrap && wrap.querySelector(".collapsible-text");
+          if (textEl) {
+            const expanded = textEl.classList.toggle("expanded");
+            toggleCollapseBtn.textContent = expanded ? "Свернуть ▴" : "Подробнее ▾";
+            toggleCollapseBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+          }
+          return;
+        }
+
         const app = apps.find(a => a.id === activeDetailId);
         if (!app) return;
 
@@ -5360,6 +5539,12 @@
         }
         if ($("detailSheet").classList.contains("open")) {
           closeDetail(true);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if ($("detailSheet").classList.contains("open")) {
+          syncCollapsibleTexts($("detailBody"));
         }
       });
 
