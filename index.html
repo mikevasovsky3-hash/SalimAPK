@@ -183,10 +183,31 @@
     html.salim-in-app .in-app-admin-bar.on {
       display: flex;
     }
+    .in-app-admin-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .in-app-admin-title {
       font-size: 13px;
       font-weight: 700;
       color: var(--accent-2);
+    }
+    .admin-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--card-2);
+      color: var(--muted);
+    }
+    .admin-stat-pill.bugs {
+      background: rgba(255, 159, 10, 0.16);
+      color: var(--orange);
     }
     .in-app-admin-actions {
       display: flex;
@@ -452,15 +473,6 @@
       gap: 6px;
       flex-shrink: 0;
     }
-    .sw-status-pill {
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(48, 209, 88, 0.16);
-      color: var(--green);
-      white-space: nowrap;
-    }
 
     .toolbar {
       display: grid;
@@ -559,6 +571,21 @@
       background: var(--accent);
       color: #fff;
       box-shadow: 0 4px 14px rgba(10, 132, 255, 0.3);
+    }
+    .chip.updates-chip {
+      background: rgba(255, 159, 10, 0.16);
+      color: var(--orange);
+      box-shadow: inset 0 0 0 0.5px rgba(255, 159, 10, 0.38);
+    }
+    .chip.updates-chip.active {
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 159, 10, 0.32);
+    }
+    .chip.installed-chip.active {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(48, 209, 88, 0.3);
     }
 
     /* Сетка и режимы отображения */
@@ -958,7 +985,7 @@
     }
     .empty-state h3 { margin: 0 0 6px; color: var(--text); font-size: 18px; }
 
-    /* Sheets */
+    /* Sheets — строгая иерархия z-index, чтобы новое окно всегда было поверх старого */
     .sheet-bg {
       position: fixed;
       inset: 0;
@@ -974,6 +1001,12 @@
     @media (min-width: 700px) { .sheet-bg { align-items: center; padding: 20px; } }
     .sheet-bg.open { display: flex; }
     .sheet-bg.minimized { display: none !important; }
+
+    /* Уровни наложения: карточка (60) < редактор (65) < вход (70) < QR / Поделиться (75) < док (80) < скриншоты (95) < тост (110) */
+    #detailSheet { z-index: 60; }
+    #editorSheet { z-index: 65; }
+    #authSheet   { z-index: 70; }
+    #shareSheet  { z-index: 75; }
 
     .sheet {
       width: 100%;
@@ -1002,6 +1035,41 @@
       border-bottom: 0.5px solid var(--sep);
     }
     .sheet-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
+
+    /* QR-код в окне «Поделиться» */
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--card-2);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .qr-frame {
+      width: 210px;
+      height: 210px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+    .qr-url {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+      max-width: 100%;
+    }
 
     /* Переключатель типа публикации в форме */
     .pub-type-tabs {
@@ -1612,7 +1680,7 @@
       transform: translate(-50%, 24px);
       opacity: 0;
       pointer-events: none;
-      z-index: 100;
+      z-index: 110;
       background: var(--elev);
       color: var(--text);
       backdrop-filter: var(--glass);
@@ -1640,6 +1708,8 @@
 
       <div class="nav-actions">
         <div class="admin-bar" id="adminBar">
+          <span class="admin-stat-pill" id="adminStatDownloads" title="Всего скачиваний">↓ 0</span>
+          <span class="admin-stat-pill bugs" id="adminStatBugs" style="display:none;" title="Открытых баг-репортов">Багов: 0</span>
           <button class="btn primary" id="btnAddNew">+ Добавить</button>
           <button class="btn danger" id="btnLogout">Выйти</button>
         </div>
@@ -1656,7 +1726,11 @@
 
     <!-- Компактная панель администратора внутри приложения (когда header скрыт) -->
     <div class="in-app-admin-bar" id="inAppAdminBar">
-      <span class="in-app-admin-title">Режим администратора</span>
+      <div class="in-app-admin-info">
+        <span class="in-app-admin-title">Режим администратора</span>
+        <span class="admin-stat-pill" id="inAppStatDownloads">↓ 0</span>
+        <span class="admin-stat-pill bugs" id="inAppStatBugs" style="display:none;">Багов: 0</span>
+      </div>
       <div class="in-app-admin-actions">
         <button type="button" class="btn primary xs" id="btnAddNewInApp">+ Добавить</button>
         <button type="button" class="btn xs" id="btnEditStoreInApp">Витрина</button>
@@ -1725,6 +1799,8 @@
 
     <div class="filters-row" id="filterChips">
       <button class="chip active" data-filter="all">Все</button>
+      <button class="chip updates-chip" id="chipUpdates" data-filter="__updates__" style="display:none;">Обновления</button>
+      <button class="chip installed-chip" id="chipInstalled" data-filter="__installed__" style="display:none;">Установленные</button>
       <button class="chip" data-filter="Стабильная">Стабильные</button>
       <button class="chip" data-filter="Бета">Бета</button>
       <button class="chip" data-filter="Офлайн">Офлайн</button>
@@ -1732,6 +1808,26 @@
 
     <section class="grid" id="grid"></section>
   </main>
+
+  <!-- Share / QR Sheet -->
+  <div class="sheet-bg" id="shareSheet">
+    <div class="sheet narrow">
+      <div class="sheet-head">
+        <h2 id="shareSheetTitle">Поделиться</h2>
+        <button class="btn" data-close>Закрыть</button>
+      </div>
+      <div class="qr-box">
+        <div class="qr-frame">
+          <img id="shareQrImg" alt="QR-код для скачивания" />
+        </div>
+        <div class="qr-url selectable" id="shareQrUrl"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn primary block" style="flex:1;" id="shareCopyBtn">Копировать ссылку</button>
+        <button type="button" class="btn block" style="flex:1;" id="shareNativeBtn">Отправить...</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Admin Login Sheet (5 taps on «Все» / SalimAPK widget / brand or /admin in search) -->
   <div class="sheet-bg" id="authSheet">
@@ -1947,10 +2043,6 @@
       const THEME_KEY             = "salim_apk_theme_v4";
       const VIEW_KEY              = "salim_apk_view_v4";
 
-      /**
-       * Динамическая проверка работы внутри Android-приложения SalimAPK
-       * (учитывает возможную отложенную инъекцию моста window.SalimAPKStore).
-       */
       function isInsideSalimAppEnv() {
         return (
           Boolean(window.SalimAPKStore) ||
@@ -1970,7 +2062,7 @@
       let session = loadStoredSession();
       let activeFilter = "all";
       let viewMode = loadStoredViewMode();
-      let publishMode = "app"; // "app" | "store"
+      let publishMode = "app";
       let tapCount = 0;
       let tapTimer = null;
       let deleteConfirmTimer = null;
@@ -1986,8 +2078,8 @@
       let dockCollapsed = false;
       let activeUploadState = null;
       let installedAppsIndex = [];
+      let currentSharePayload = { title: "", text: "", url: "" };
       const activeDownloads = new Map();
-      // Отслеживание нативного скачивания и установки APK внутри Android-приложения
       const nativeDownloads = new Map();
 
       let draft = {
@@ -2329,7 +2421,6 @@
         ).trim();
         const cardPkgKey = cardPkg.toLowerCase();
 
-        // Уровень 1: точное совпадение по packageName (без учёта регистра)
         if (cardPkgKey) {
           for (let i = 0; i < installedAppsIndex.length; i++) {
             const inst = installedAppsIndex[i];
@@ -2339,7 +2430,6 @@
           }
         }
 
-        // Уровень 2а: точное совпадение нормализованного заголовка с кандидатами имён
         const titleForms = buildNormalizedForms(app.name || "");
         if (titleForms.size > 0) {
           for (let i = 0; i < installedAppsIndex.length; i++) {
@@ -2352,7 +2442,6 @@
           }
         }
 
-        // Уровень 2б: фонетическое совпадение заголовка карточки (длина ключа >= 4)
         const titlePhonetic = buildPhoneticKey(app.name || "");
         if (titlePhonetic.length >= 4) {
           for (let i = 0; i < installedAppsIndex.length; i++) {
@@ -2363,7 +2452,6 @@
           }
         }
 
-        // Уровень 3: резервный поиск по описанию для карточек без packageName
         if (!cardPkgKey && app.description) {
           const descPhrases = buildDescriptionPhraseSet(app.description);
           if (descPhrases.size > 0) {
@@ -2506,6 +2594,79 @@
         };
       }
 
+      /**
+       * Обновляет динамические фильтры «Обновления (N)» и «Установленные (N)»
+       * на основе текущего каталога и списка установленных приложений.
+       */
+      function syncSmartFilterChips() {
+        const chipUpdates = $("chipUpdates");
+        const chipInstalled = $("chipInstalled");
+        if (!chipUpdates || !chipInstalled) return;
+
+        if (!isInsideSalimAppEnv() || !apps.length) {
+          chipUpdates.style.display = "none";
+          chipInstalled.style.display = "none";
+          if (activeFilter === "__updates__" || activeFilter === "__installed__") {
+            activeFilter = "all";
+          }
+          return;
+        }
+
+        let updatesCount = 0;
+        let installedCount = 0;
+        for (let i = 0; i < apps.length; i++) {
+          const st = getAppInstallState(apps[i]);
+          if (st.status === "update") {
+            updatesCount += 1;
+            installedCount += 1;
+          } else if (st.status === "installed") {
+            installedCount += 1;
+          }
+        }
+
+        if (updatesCount > 0) {
+          chipUpdates.style.display = "inline-flex";
+          chipUpdates.textContent = `Обновления (${updatesCount})`;
+        } else {
+          chipUpdates.style.display = "none";
+          if (activeFilter === "__updates__") activeFilter = "all";
+        }
+
+        if (installedCount > 0) {
+          chipInstalled.style.display = "inline-flex";
+          chipInstalled.textContent = `Установленные (${installedCount})`;
+        } else {
+          chipInstalled.style.display = "none";
+          if (activeFilter === "__installed__") activeFilter = "all";
+        }
+
+        $("filterChips").querySelectorAll(".chip").forEach(c => {
+          c.classList.toggle("active", c.dataset.filter === activeFilter);
+        });
+      }
+
+      function syncAdminStats() {
+        const totalDownloads = apps.reduce((sum, a) => sum + (Number(a.downloads) || 0), 0);
+        const totalOpenBugs = apps.reduce((sum, a) => sum + getOpenBugsCount(a), 0);
+
+        const dlText = `↓ ${formatDownloads(totalDownloads)}`;
+        ["adminStatDownloads", "inAppStatDownloads"].forEach(id => {
+          const el = $(id);
+          if (el) el.textContent = dlText;
+        });
+
+        ["adminStatBugs", "inAppStatBugs"].forEach(id => {
+          const el = $(id);
+          if (!el) return;
+          if (totalOpenBugs > 0) {
+            el.style.display = "inline-flex";
+            el.textContent = `Багов: ${totalOpenBugs}`;
+          } else {
+            el.style.display = "none";
+          }
+        });
+      }
+
       function openInstalledApp(packageName, appName = "") {
         const pkg = String(packageName || "").trim();
         if (!pkg) return;
@@ -2520,10 +2681,20 @@
         toast(`Не удалось открыть ${appName || pkg}`);
       }
 
-      /**
-       * Повторный запуск системного установщика Android для уже скачанного APK
-       * (если пользователь закрыл системный диалог и хочет нажать «Установить» снова).
-       */
+      function uninstallInstalledApp(packageName, appName = "") {
+        const pkg = String(packageName || "").trim();
+        if (!pkg) return;
+        try {
+          if (window.SalimAPKStore && typeof window.SalimAPKStore.uninstallApp === "function") {
+            window.SalimAPKStore.uninstallApp(pkg);
+            return;
+          }
+        } catch (err) {
+          console.error("SalimAPKStore.uninstallApp error:", err);
+        }
+        toast(`Удаление ${appName || pkg} доступно в настройках телефона`);
+      }
+
       function triggerNativeApkInstall(appId) {
         const nativeDl = nativeDownloads.get(appId);
         const url = nativeDl ? nativeDl.url : "";
@@ -2544,9 +2715,6 @@
         }
       }
 
-      /**
-       * Поиск appId по событию нативной загрузки от Android-моста.
-       */
       function resolveNativeDownloadTargetId(payload) {
         if (!payload || typeof payload !== "object") return "";
         const url = String(payload.url || "").trim();
@@ -2581,11 +2749,6 @@
         return "";
       }
 
-      /**
-       * Приём нативного статуса скачивания/установки от Android-приложения SalimAPK.
-       * Ожидает объект: { url, appName, packageName, state, progress, loaded, total, speedBps, message }
-       * Возможные state: "downloading" | "downloaded" | "installing" | "installed" | "error" | "cancelled"
-       */
       function handleNativeDownloadState(rawPayload) {
         let payload = rawPayload;
         if (typeof payload === "string") {
@@ -2699,6 +2862,15 @@
 
       function buildDetailInstallButtonsHtml(app, state, dl, nativeDl) {
         const latest = (app.versions || [])[0] || { version: "v1.0" };
+        const canUninstall =
+          Boolean(state.matched && state.matched.packageName) &&
+          window.SalimAPKStore &&
+          typeof window.SalimAPKStore.uninstallApp === "function";
+
+        const uninstallBtn = canUninstall
+          ? `<button class="btn danger icon-only" data-uninstall-pkg="${esc(state.matched.packageName)}" title="Удалить приложение с телефона" aria-label="Удалить">🗑</button>`
+          : "";
+
         if (nativeDl) {
           if (nativeDl.state === "installing") {
             return `<button class="btn primary block" style="flex:1;" disabled>Установка...</button>`;
@@ -2723,12 +2895,14 @@
             <button class="btn green block" style="flex:1;" data-open-pkg="${esc(state.matched.packageName)}">
               Открыть
             </button>
+            ${uninstallBtn}
           `;
         }
         if (state.status === "update" && state.matched) {
           return `
             <button class="btn orange block" style="flex:1;" data-dl-ver="0">Обновить (${esc(state.siteTag)})</button>
             <button class="btn" data-open-pkg="${esc(state.matched.packageName)}">Открыть</button>
+            ${uninstallBtn}
           `;
         }
         return `
@@ -2772,6 +2946,8 @@
 
       function refreshInstalledAppsAndControls(event = null) {
         fetchInstalledApps(event);
+        syncSmartFilterChips();
+        syncAdminStats();
 
         apps.forEach(app => {
           const nativeDl = nativeDownloads.get(app.id);
@@ -3734,6 +3910,7 @@
         $("adminBar").classList.toggle("on", admin);
         const inAppBar = $("inAppAdminBar");
         if (inAppBar) inAppBar.classList.toggle("on", admin);
+        syncAdminStats();
       }
 
       function parseFilenameMeta(fileName) {
@@ -4413,6 +4590,7 @@
             const nextCount = await r.json();
             if (typeof nextCount === "number") {
               app.downloads = nextCount;
+              syncAdminStats();
               if (!isEditorLocked() && activeDownloads.size === 0 && nativeDownloads.size === 0) {
                 renderGrid();
                 if (activeDetailId === app.id && $("detailSheet").classList.contains("open")) renderDetail();
@@ -4518,23 +4696,41 @@
         xhr.send();
       }
 
-      async function shareItem(title, text, url) {
-        if (navigator.share) {
-          try { await navigator.share({ title, text, url }); return; } catch (_) {}
-        }
+      function copyTextToClipboard(text, successMsg = "Ссылка скопирована") {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => toast(successMsg)).catch(() => {
+              fallbackCopyText(text, successMsg);
+            });
+            return;
+          }
+        } catch (_) {}
+        fallbackCopyText(text, successMsg);
+      }
+
+      function fallbackCopyText(text, successMsg) {
         try {
           const ta = document.createElement("textarea");
-          ta.value = url;
+          ta.value = text;
           ta.style.position = "fixed";
           ta.style.opacity = "0";
           document.body.appendChild(ta);
           ta.select();
           document.execCommand("copy");
           ta.remove();
-          toast("Ссылка скопирована");
+          toast(successMsg);
         } catch (_) {
-          toast("Не удалось скопировать ссылку");
+          toast("Не удалось скопировать");
         }
+      }
+
+      function shareItem(title, text, url) {
+        currentSharePayload = { title, text, url };
+        $("shareSheetTitle").textContent = title || "Поделиться";
+        $("shareQrUrl").textContent = url;
+        $("shareQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=${encodeURIComponent(url)}`;
+        $("shareNativeBtn").style.display = navigator.share ? "inline-flex" : "none";
+        $("shareSheet").classList.add("open");
       }
 
       function openLightbox(images, startIndex = 0) {
@@ -4674,13 +4870,24 @@
 
       function renderGrid() {
         fetchInstalledApps();
+        syncSmartFilterChips();
+        syncAdminStats();
 
         const q = $("search").value.trim().toLowerCase();
         const sort = $("sortSelect").value;
 
         let list = apps.filter(a => {
           const latest = (a.versions || [])[0] || {};
-          const matchFilter = activeFilter === "all" || (a.status || "Стабильная") === activeFilter;
+          const installSt = getAppInstallState(a);
+          let matchFilter = true;
+          if (activeFilter === "__updates__") {
+            matchFilter = installSt.status === "update";
+          } else if (activeFilter === "__installed__") {
+            matchFilter = installSt.status === "installed" || installSt.status === "update";
+          } else if (activeFilter !== "all") {
+            matchFilter = (a.status || "Стабильная") === activeFilter;
+          }
+
           const matchQuery = !q ||
             (a.name || "").toLowerCase().includes(q) ||
             (a.description || "").toLowerCase().includes(q) ||
@@ -4701,7 +4908,9 @@
               <h3>${apps.length ? "Ничего не найдено" : "Каталог пока пуст"}</h3>
               <p style="margin:0;font-size:13.5px;">${
                 apps.length
-                  ? "Попробуйте изменить запрос или фильтр."
+                  ? (activeFilter === "__updates__"
+                      ? "Все установленные приложения уже обновлены до последней версии."
+                      : "Попробуйте изменить запрос или фильтр.")
                   : "Как только вы опубликуете первое приложение, оно сразу появится здесь для всех."
               }</p>
             </div>`;
@@ -5044,7 +5253,7 @@
 
           <div class="detail-actions-row">
             <div class="detail-install-actions-slot">${detailBtnsHtml}</div>
-            <button class="btn" id="detailShareBtn">Поделиться</button>
+            <button class="btn" id="detailShareBtn">QR / Поделиться</button>
             ${isAdmin() ? `<button class="btn" id="detailEditBtn">Обновить</button>` : ""}
           </div>
 
@@ -5069,6 +5278,7 @@
 
       function closeSheets() {
         $("authSheet").classList.remove("open");
+        $("shareSheet").classList.remove("open");
         closeDetail(false);
         if (!isPublishing) {
           $("editorSheet").classList.remove("open", "minimized");
@@ -5081,7 +5291,7 @@
 
       $("brandTap").addEventListener("click", () => handleSecretAdminTap(true));
       $("btnTheme").addEventListener("click", toggleTheme);
-      $("btnShareSite").addEventListener("click", () => shareItem("Salim APK", "Каталог APK-приложений", location.href));
+      $("btnShareSite").addEventListener("click", () => shareItem("Salim APK", "Каталог APK-приложений", location.href.split("#")[0]));
       $("btnAddNew").addEventListener("click", () => openEditor("", "app"));
       $("btnLogout").addEventListener("click", logout);
       $("btnAddNewInApp").addEventListener("click", () => openEditor("", "app"));
@@ -5094,6 +5304,21 @@
       $("btnCancelUpload").addEventListener("click", () => {
         if (activeUploadState && activeUploadState.xhr) {
           activeUploadState.xhr.abort();
+        }
+      });
+
+      $("shareCopyBtn").addEventListener("click", () => {
+        if (currentSharePayload.url) copyTextToClipboard(currentSharePayload.url, "Ссылка скопирована");
+      });
+      $("shareNativeBtn").addEventListener("click", async () => {
+        if (!navigator.share || !currentSharePayload.url) return;
+        try {
+          await navigator.share(currentSharePayload);
+        } catch (_) {}
+      });
+      $("shareSheet").addEventListener("click", e => {
+        if (e.target === $("shareSheet") || e.target.closest("[data-close]")) {
+          $("shareSheet").classList.remove("open");
         }
       });
 
@@ -5253,6 +5478,12 @@
           return;
         }
 
+        const uninstallBtn = e.target.closest("[data-uninstall-pkg]");
+        if (uninstallBtn) {
+          uninstallInstalledApp(uninstallBtn.dataset.uninstallPkg, app.name);
+          return;
+        }
+
         if (e.target.closest("[data-install-apk]")) {
           triggerNativeApkInstall(app.id);
           return;
@@ -5277,17 +5508,7 @@
 
         const shaEl = e.target.closest("[data-copy-sha]");
         if (shaEl) {
-          try {
-            const ta = document.createElement("textarea");
-            ta.value = shaEl.dataset.copySha;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            ta.remove();
-            toast("SHA-256 скопирован");
-          } catch (_) {}
+          copyTextToClipboard(shaEl.dataset.copySha, "SHA-256 скопирован");
           return;
         }
 
@@ -5462,7 +5683,6 @@
         }
       });
 
-      // Свайпы в просмотре скриншотов (влево/вправо — листать, вниз — закрыть)
       (() => {
         let touchStartX = 0;
         let touchStartY = 0;
@@ -5519,22 +5739,39 @@
       })();
 
       document.addEventListener("keydown", e => {
-        if (!$("viewer").classList.contains("open")) return;
-        if (e.key === "Escape" || e.key === "Backspace") {
-          e.preventDefault();
-          closeLightbox(false);
-        } else if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          stepLightbox(-1);
-        } else if (e.key === "ArrowRight") {
-          e.preventDefault();
-          stepLightbox(1);
+        if ($("viewer").classList.contains("open")) {
+          if (e.key === "Escape" || e.key === "Backspace") {
+            e.preventDefault();
+            closeLightbox(false);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            stepLightbox(-1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            stepLightbox(1);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          if ($("shareSheet").classList.contains("open")) {
+            $("shareSheet").classList.remove("open");
+          } else if ($("authSheet").classList.contains("open")) {
+            $("authSheet").classList.remove("open");
+          } else if ($("editorSheet").classList.contains("open")) {
+            closeEditorSafe();
+          } else if ($("detailSheet").classList.contains("open")) {
+            closeDetail(false);
+          }
         }
       });
 
       window.addEventListener("popstate", () => {
         if ($("viewer").classList.contains("open")) {
           closeLightbox(true);
+          return;
+        }
+        if ($("shareSheet").classList.contains("open")) {
+          $("shareSheet").classList.remove("open");
           return;
         }
         if ($("detailSheet").classList.contains("open")) {
